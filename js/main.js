@@ -108,7 +108,7 @@ window.addEventListener('DOMContentLoaded', () => {
     panelOverlay.style.display = 'flex';
   }
 
-  document.querySelectorAll('.bottom-btn').forEach(btn => {
+  document.querySelectorAll('.bottom-icon-btn').forEach(btn => {
     btn.addEventListener('click', () => openPanel(btn.dataset.panel));
   });
   if (panelClose) panelClose.addEventListener('click', () => { panelOverlay.style.display = 'none'; });
@@ -123,6 +123,10 @@ window.addEventListener('DOMContentLoaded', () => {
     if (n % 3 === 0) {
       Scheme.draw();
       renderOverlay(s);
+      if (Panels.selectedId && Panels.isOpen() && Panels.miniCanvas) {
+        const st = s.organs[Panels.selectedId];
+        if (st) Scheme.drawMiniOrgan(Panels.miniCanvas, Panels.selectedId, st.health);
+      }
     }
   });
 });

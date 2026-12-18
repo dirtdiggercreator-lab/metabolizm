@@ -273,6 +273,45 @@ const Scheme = {
     }
   },
 
+
+  drawMiniOrgan(canvas, id, health) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const w = rect.width, h = rect.height;
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw; canvas.height = ph;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const t = performance.now() / 450;
+    const pulse = 1 + Math.sin(t) * 0.05;
+    const pad = 8;
+    const sw = (w - pad * 2) * pulse;
+    const sh = (h - pad * 2) * pulse;
+    const x = (w - sw) / 2, y = (h - sh) / 2;
+
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    this.drawOrganShape(ctx, id, x, y, sw, sh);
+    ctx.fillStyle = this.healthColor(health);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = '700 16px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(health), w / 2, h / 2 + 1);
+    ctx.restore();
+  },
+
   roundRect(ctx, x, y, w, h, r) {
     if (w < 2 * r) r = w / 2;
     if (h < 2 * r) r = h / 2;

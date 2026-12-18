@@ -199,3 +199,39 @@ html, body {
 .pi-good { color: #4caf7d; }
 .pi-warn { color: #d9a441; }
 .pi-bad  { color: #c94848; }
+
+#bottom-bar {
+  display:flex; align-items:center; gap:10px;
+  height:52px; padding:4px 12px;
+}
+.bottom-icon-btn {
+  width:46px; height:42px; border-radius:10px;
+  background:#3d4452; border:none; color:#cfd8e3;
+  font-size:21px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  transition: transform .06s ease, background .12s ease;
+}
+.bottom-icon-btn:active { transform: scale(0.93); background:#4a5262; }
+
+#organ-panel {
+  width:132px; padding:8px; font-size:10px;
+  pointer-events:auto; top:200px; bottom:60px;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.organ-title { font-size:12px; font-weight:700; color:#e6e6e6; margin-bottom:4px; }
+.op-bar-row { display:flex; align-items:center; gap:4px; margin-bottom:3px; }
+.op-bar-label { width:40px; font-size:9px; color:#8b95a5; text-align:right; white-space:nowrap; overflow:hidden; }
+.op-bar { flex:1; height:12px; background:#2a2f3a; border-radius:4px; overflow:hidden; position:relative; }
+.op-bar-fill { height:100%; border-radius:4px; }
+.op-bar-text {
+  position:absolute; inset:0; text-align:center; line-height:12px;
+  font-size:9px; font-weight:700; color:#0e1014; font-variant-numeric:tabular-nums;
+}
+.op-section {
+  margin-top:6px; margin-bottom:2px; font-size:9px; color:#8b95a5;
+  text-transform:uppercase; letter-spacing:0.4px;
+}
+#organ-mini {
+  width:100%; height:86px; display:block; margin-top:4px;
+  background:rgba(20,22,28,0.6); border-radius:6px;
+}
