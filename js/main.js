@@ -191,9 +191,12 @@ window.addEventListener('DOMContentLoaded', () => {
       if (n % 3 === 0) {
         Scheme.draw();
         renderOverlay(s);
-        if (Panels.selectedId && Panels.isOpen() && Panels.miniCanvas) {
-          const st = s.organs[Panels.selectedId];
-          if (st) Scheme.drawMiniOrgan(Panels.miniCanvas, Panels.selectedId, st.health);
+        if (Panels.selectedId && Panels.isOpen()) {
+          Panels.update(s);
+          if (Panels.miniCanvas) {
+            const st = s.organs[Panels.selectedId];
+            if (st) Scheme.drawMiniOrgan(Panels.miniCanvas, Panels.selectedId, st.health);
+          }
         }
       }
     });
