@@ -40,6 +40,7 @@ const Logger = {
     this.visible = force !== undefined ? force : !this.visible;
     if (this.overlay) this.overlay.style.display = this.visible ? 'flex' : 'none';
     if (this.visible) this.render();
+    if (typeof this.onVisibilityChange === 'function') this.onVisibilityChange(this.visible);
   },
 
   snapshot(state) {

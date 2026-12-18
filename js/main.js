@@ -8,6 +8,43 @@ window.addEventListener('DOMContentLoaded', () => {
   Panels.init();
   Swipes.init(canvas, state);
   Logger.init();
+  Logger.onVisibilityChange = (visible) => {
+    if (visible) pauseForOverlay();
+    else resumeAfterOverlay();
+  };
+
+  // --- общая пауза для оверлеев (панели + логи) ---
+  let overlayWasOpen = false;
+  let pausedBeforeOverlay = false;
+
+  function syncPauseBtn() {
+    if (!pauseBtn) return;
+    if (Loop.paused) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
+    else { pauseBtn.classList.remove('active'); pauseBtn.textContent = '⏸'; }
+  }
+
+  function isAnyOverlayOpen() {
+    if (panelOverlay && panelOverlay.style.display === 'flex') return true;
+    if (Logger && Logger.visible) return true;
+    return false;
+  }
+
+  function pauseForOverlay() {
+    if (overlayWasOpen) return;
+    overlayWasOpen = true;
+    pausedBeforeOverlay = Loop.paused;
+    Loop.setPaused(true);
+    syncPauseBtn();
+  }
+
+  function resumeAfterOverlay() {
+    if (isAnyOverlayOpen()) return;
+    if (!overlayWasOpen) return;
+    overlayWasOpen = false;
+    Loop.setPaused(pausedBeforeOverlay);
+    syncPauseBtn();
+  }
+
 
   const indEl = document.getElementById('indicators');
   const sigEl = document.getElementById('signals');
@@ -116,6 +153,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     panelTitle.textContent = title;
     panelContent.innerHTML = html;
+    pauseForOverlay();
     panelOverlay.style.display = 'flex';
   }
 
@@ -124,6 +162,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   if (panelClose) panelClose.addEventListener('click', () => {
     panelOverlay.style.display = 'none';
+    resumeAfterOverlay();
     if (state.dead && deathScreen) deathScreen.style.display = 'flex';
   });
 
