@@ -56,7 +56,7 @@ const BALANCE = {
 
   // === Старт ===
   startStage: 'infant',
-  startFat: 15,
+  startFatStore: 15,
   startFatOverload: 0,
   startFatInflammation: 0,
   startTone: 100,

@@ -1,1 +1,105 @@
-// chains.js — справочник связей/цепочек: линии, условия, превращения.
+// chains.js — линии графа: from/to, тип, inputs/outputs, baseRate, cap, loss, conditions, defaultPriority.
+// type: 'intake' (мир -> организм), 'transport' (орган -> орган), 'build'/'break' (превращение внутри органа).
+// Узел 'world' — внешний мир. Узлы-органы и вещества — из ORGANS/SUBSTANCES.
+
+const CHAINS = [
+  // === КИСЛОРОД ===
+  { id: 'o2_intake', label: 'O2: мир → лёгкие', from: 'world', to: 'lungs', type: 'intake',
+    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.5, cap: 2.5, loss: 0,
+    conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'high' },
+
+  { id: 'o2_lungs_blood', label: 'O2: лёгкие → кровь', from: 'lungs', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
+    baseRate: 1.2, cap: 2.0, loss: 0,
+    conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'high' },
+
+  { id: 'o2_blood_brain', label: 'O2: кровь → мозг', from: 'blood', to: 'brain', type: 'transport',
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
+    baseRate: 0.35, cap: 1.0, loss: 0, conditions: [], defaultPriority: 'high' },
+
+  { id: 'o2_blood_heart', label: 'O2: кровь → сердце', from: 'blood', to: 'heart', type: 'transport',
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
+    baseRate: 0.30, cap: 1.0, loss: 0, conditions: [], defaultPriority: 'high' },
+
+  { id: 'o2_blood_muscles', label: 'O2: кровь → мышцы', from: 'blood', to: 'muscles', type: 'transport',
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
+    baseRate: 0.30, cap: 1.0, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'o2_blood_liver', label: 'O2: кровь → печень', from: 'blood', to: 'liver', type: 'transport',
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'o2_blood_kidneys', label: 'O2: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  // === CO2 (обратно) ===
+  { id: 'co2_brain_blood', label: 'CO2: мозг → кровь', from: 'brain', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
+    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'co2_muscles_blood', label: 'CO2: мышцы → кровь', from: 'muscles', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
+    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
+    baseRate: 0.50, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 0.50, cap: 1.5, loss: 0,
+    conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'normal' },
+
+  // === ГЛЮКОЗА ===
+  { id: 'glucose_blood_brain', label: 'Глюкоза: кровь → мозг', from: 'blood', to: 'brain', type: 'transport',
+    inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
+    baseRate: 0.35, cap: 1.0, loss: 0, conditions: [], defaultPriority: 'high' },
+
+  { id: 'glucose_blood_muscles', label: 'Глюкоза: кровь → мышцы', from: 'blood', to: 'muscles', type: 'transport',
+    inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
+    baseRate: 0.30, cap: 1.0, loss: 0,
+    conditions: [{ type: 'helper', substance: 'insulin', min: 20 }], defaultPriority: 'normal' },
+
+  { id: 'glucose_blood_liver', label: 'Глюкоза: кровь → печень', from: 'blood', to: 'liver', type: 'transport',
+    inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
+    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
+  { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
+    inputs: [{ substance: 'glucose', amount: 2 }], outputs: [{ substance: 'glycogen', amount: 1 }],
+    baseRate: 0.20, cap: 0.5, loss: 0,
+    conditions: [{ type: 'helper', substance: 'insulin', min: 30 }, { type: 'storageFull', substance: 'glycogen', max: 80 }],
+    defaultPriority: 'normal' },
+
+  { id: 'glycogen_break', label: 'Гликоген: разборка в печени', from: 'liver', to: 'liver', type: 'break',
+    inputs: [{ substance: 'glycogen', amount: 1 }], outputs: [{ substance: 'glucose', amount: 2 }],
+    baseRate: 0.15, cap: 0.4, loss: 0,
+    conditions: [{ type: 'helper', substance: 'glucagon', min: 30 }], defaultPriority: 'normal' },
+
+  // === ВОДА ===
+  { id: 'water_blood_kidneys', label: 'Вода: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
+    inputs: [{ substance: 'water', amount: 1 }], outputs: [{ substance: 'water', amount: 1 }],
+    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'water_out', label: 'Вода: почки → мир (моча)', from: 'kidneys', to: 'world', type: 'transport',
+    inputs: [{ substance: 'water', amount: 1 }], outputs: [], baseRate: 0.20, cap: 0.6, loss: 0,
+    conditions: [{ type: 'access', organ: 'kidneys', min: 'normal' }], defaultPriority: 'normal' },
+
+  // === ПРОДУКТЫ РАСПАДА ===
+  { id: 'waste_blood_kidneys', label: 'Отходы: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
+    inputs: [{ substance: 'waste', amount: 1 }], outputs: [{ substance: 'waste', amount: 1 }],
+    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+
+  { id: 'waste_out', label: 'Отходы: почки → мир (моча)', from: 'kidneys', to: 'world', type: 'transport',
+    inputs: [{ substance: 'waste', amount: 1 }], outputs: [], baseRate: 0.25, cap: 0.8, loss: 0,
+    conditions: [{ type: 'access', organ: 'kidneys', min: 'normal' }], defaultPriority: 'normal' },
+
+  // === ГОРМОНЫ (поджелудочная) ===
+  { id: 'insulin_release', label: 'Инсулин: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
+    inputs: [], outputs: [{ substance: 'insulin', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
+    conditions: [{ type: 'substrate', substance: 'glucose', min: 80 }], defaultPriority: 'normal' },
+
+  { id: 'glucagon_release', label: 'Глюкагон: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
+    inputs: [], outputs: [{ substance: 'glucagon', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
+    conditions: [{ type: 'substrate', substance: 'glucose', max: 50 }], defaultPriority: 'normal' }
+];
