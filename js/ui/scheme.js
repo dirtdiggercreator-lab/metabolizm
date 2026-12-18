@@ -316,130 +316,229 @@ const Scheme = {
   },
 
   drawOrganShape(ctx, id, x, y, w, h) {
-    const cx = x + w / 2, cy = y + h / 2;
+    const W = w, H = h;
+    const P = (ax, ay) => [x + W * ax, y + H * ay];
+
     switch (id) {
-      case 'brain':
-        ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+      case 'brain': {
+        ctx.moveTo(...P(0.12, 0.44));
+        ctx.bezierCurveTo(...P(0.05, 0.20), ...P(0.28, 0.02), ...P(0.46, 0.10));
+        ctx.bezierCurveTo(...P(0.62, 0.00), ...P(0.90, 0.08), ...P(0.94, 0.34));
+        ctx.bezierCurveTo(...P(1.00, 0.58), ...P(0.84, 0.80), ...P(0.64, 0.82));
+        ctx.bezierCurveTo(...P(0.56, 0.95), ...P(0.42, 0.98), ...P(0.37, 0.84));
+        ctx.bezierCurveTo(...P(0.16, 0.88), ...P(0.02, 0.66), ...P(0.12, 0.44));
+        ctx.closePath();
         break;
-      case 'lungs':
-        ctx.moveTo(x + w * 0.5, y);
-        ctx.bezierCurveTo(x + w, y, x + w, y + h * 0.6, x + w * 0.8, y + h);
-        ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.85, x + w * 0.2, y + h);
-        ctx.bezierCurveTo(x, y + h * 0.6, x, y, x + w * 0.5, y);
+      }
+      case 'lungs': {
+        ctx.moveTo(...P(0.55, 0.04));
+        ctx.bezierCurveTo(...P(0.86, 0.08), ...P(0.96, 0.34), ...P(0.90, 0.62));
+        ctx.bezierCurveTo(...P(0.86, 0.86), ...P(0.72, 0.98), ...P(0.58, 0.92));
+        ctx.quadraticCurveTo(...P(0.50, 0.80), ...P(0.40, 0.94));
+        ctx.bezierCurveTo(...P(0.18, 0.98), ...P(0.08, 0.80), ...P(0.12, 0.52));
+        ctx.bezierCurveTo(...P(0.16, 0.20), ...P(0.32, 0.02), ...P(0.55, 0.04));
+        ctx.closePath();
         break;
-      case 'heart':
-        ctx.moveTo(cx, y + h * 0.95);
-        ctx.bezierCurveTo(x - w * 0.1, y + h * 0.55, x + w * 0.2, y, cx, y + h * 0.25);
-        ctx.bezierCurveTo(x + w * 0.8, y, x + w * 1.1, y + h * 0.55, cx, y + h * 0.95);
+      }
+      case 'heart': {
+        ctx.moveTo(...P(0.52, 0.16));
+        ctx.bezierCurveTo(...P(0.80, 0.06), ...P(0.98, 0.30), ...P(0.88, 0.54));
+        ctx.bezierCurveTo(...P(0.80, 0.76), ...P(0.58, 0.98), ...P(0.38, 0.86));
+        ctx.bezierCurveTo(...P(0.12, 0.72), ...P(0.04, 0.38), ...P(0.24, 0.22));
+        ctx.bezierCurveTo(...P(0.34, 0.12), ...P(0.42, 0.12), ...P(0.52, 0.16));
+        ctx.closePath();
         break;
-      case 'liver':
-        ctx.moveTo(x, y + h * 0.35);
-        ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.05, x + w, y + h * 0.25);
-        ctx.quadraticCurveTo(x + w * 0.95, y + h * 0.85, x + w * 0.55, y + h);
-        ctx.quadraticCurveTo(x + w * 0.15, y + h * 0.9, x, y + h * 0.35);
+      }
+      case 'liver': {
+        ctx.moveTo(...P(0.08, 0.30));
+        ctx.bezierCurveTo(...P(0.35, 0.05), ...P(0.70, 0.05), ...P(0.94, 0.22));
+        ctx.bezierCurveTo(...P(0.99, 0.42), ...P(0.88, 0.70), ...P(0.66, 0.82));
+        ctx.bezierCurveTo(...P(0.45, 0.92), ...P(0.18, 0.84), ...P(0.10, 0.62));
+        ctx.bezierCurveTo(...P(0.05, 0.48), ...P(0.04, 0.38), ...P(0.08, 0.30));
+        ctx.closePath();
         break;
-      case 'stomach':
-        ctx.moveTo(x + w * 0.25, y);
-        ctx.bezierCurveTo(x + w, y - h * 0.1, x + w, y + h * 0.8, x + w * 0.55, y + h);
-        ctx.bezierCurveTo(x, y + h * 0.95, x - w * 0.05, y + h * 0.25, x + w * 0.25, y);
+      }
+      case 'stomach': {
+        ctx.moveTo(...P(0.30, 0.08));
+        ctx.bezierCurveTo(...P(0.58, 0.02), ...P(0.88, 0.16), ...P(0.92, 0.42));
+        ctx.bezierCurveTo(...P(0.95, 0.68), ...P(0.72, 0.88), ...P(0.48, 0.94));
+        ctx.bezierCurveTo(...P(0.22, 0.98), ...P(0.08, 0.82), ...P(0.14, 0.60));
+        ctx.bezierCurveTo(...P(0.18, 0.42), ...P(0.16, 0.20), ...P(0.30, 0.08));
+        ctx.closePath();
         break;
-      case 'gallbladder':
-        ctx.moveTo(x + w * 0.5, y);
-        ctx.bezierCurveTo(x + w, y, x + w * 0.95, y + h * 0.7, x + w * 0.6, y + h);
-        ctx.bezierCurveTo(x + w * 0.2, y + h * 0.95, x, y + h * 0.5, x + w * 0.5, y);
+      }
+      case 'gallbladder': {
+        ctx.moveTo(...P(0.12, 0.35));
+        ctx.bezierCurveTo(...P(0.25, 0.05), ...P(0.55, 0.00), ...P(0.72, 0.18));
+        ctx.bezierCurveTo(...P(0.96, 0.38), ...P(0.94, 0.72), ...P(0.70, 0.86));
+        ctx.bezierCurveTo(...P(0.45, 1.00), ...P(0.14, 0.82), ...P(0.10, 0.56));
+        ctx.bezierCurveTo(...P(0.06, 0.44), ...P(0.08, 0.38), ...P(0.12, 0.35));
+        ctx.closePath();
         break;
-      case 'pancreas':
-        ctx.moveTo(x, y + h * 0.5);
-        ctx.quadraticCurveTo(x + w * 0.3, y, x + w * 0.7, y + h * 0.2);
-        ctx.quadraticCurveTo(x + w, y + h * 0.2, x + w, y + h * 0.7);
-        ctx.quadraticCurveTo(x + w * 0.7, y + h, x + w * 0.3, y + h * 0.75);
-        ctx.quadraticCurveTo(x, y + h * 0.8, x, y + h * 0.5);
+      }
+      case 'pancreas': {
+        ctx.moveTo(...P(0.06, 0.45));
+        ctx.bezierCurveTo(...P(0.20, 0.10), ...P(0.48, 0.08), ...P(0.66, 0.22));
+        ctx.bezierCurveTo(...P(0.86, 0.34), ...P(0.98, 0.38), ...P(0.96, 0.58));
+        ctx.bezierCurveTo(...P(0.92, 0.80), ...P(0.64, 0.86), ...P(0.46, 0.70));
+        ctx.bezierCurveTo(...P(0.28, 0.58), ...P(0.14, 0.78), ...P(0.08, 0.64));
+        ctx.bezierCurveTo(...P(0.04, 0.56), ...P(0.04, 0.50), ...P(0.06, 0.45));
+        ctx.closePath();
         break;
-      case 'adrenals':
-        ctx.moveTo(x + w * 0.5, y);
-        ctx.quadraticCurveTo(x + w, y + h * 0.3, x + w, y + h);
-        ctx.lineTo(x, y + h);
-        ctx.quadraticCurveTo(x, y + h * 0.3, x + w * 0.5, y);
+      }
+      case 'adrenals': {
+        ctx.moveTo(...P(0.15, 0.55));
+        ctx.bezierCurveTo(...P(0.30, 0.10), ...P(0.60, 0.05), ...P(0.82, 0.25));
+        ctx.bezierCurveTo(...P(0.94, 0.36), ...P(0.92, 0.52), ...P(0.80, 0.50));
+        ctx.bezierCurveTo(...P(0.62, 0.42), ...P(0.44, 0.45), ...P(0.32, 0.62));
+        ctx.bezierCurveTo(...P(0.26, 0.72), ...P(0.12, 0.70), ...P(0.15, 0.55));
+        ctx.closePath();
         break;
-      case 'kidneys':
-        ctx.moveTo(x + w * 0.6, y);
-        ctx.bezierCurveTo(x + w, y, x + w, y + h * 0.4, x + w * 0.75, y + h * 0.5);
-        ctx.bezierCurveTo(x + w, y + h * 0.6, x + w, y + h, x + w * 0.6, y + h);
-        ctx.bezierCurveTo(x, y + h, x, y, x + w * 0.6, y);
+      }
+      case 'kidneys': {
+        ctx.moveTo(...P(0.56, 0.04));
+        ctx.bezierCurveTo(...P(0.90, 0.08), ...P(1.00, 0.34), ...P(0.90, 0.56));
+        ctx.bezierCurveTo(...P(0.82, 0.72), ...P(0.62, 0.98), ...P(0.42, 0.94));
+        ctx.bezierCurveTo(...P(0.14, 0.90), ...P(0.04, 0.64), ...P(0.12, 0.40));
+        ctx.bezierCurveTo(...P(0.20, 0.16), ...P(0.36, 0.02), ...P(0.56, 0.04));
+        ctx.closePath();
         break;
-      case 'thyroid':
-        ctx.ellipse(x + w * 0.28, cy, w * 0.28, h * 0.5, 0, 0, Math.PI * 2);
-        ctx.moveTo(x + w * 0.72 + w * 0.28, cy);
-        ctx.ellipse(x + w * 0.72, cy, w * 0.28, h * 0.5, 0, 0, Math.PI * 2);
+      }
+      case 'thyroid': {
+        ctx.moveTo(...P(0.44, 0.46));
+        ctx.bezierCurveTo(...P(0.36, 0.12), ...P(0.04, 0.10), ...P(0.08, 0.42));
+        ctx.bezierCurveTo(...P(0.10, 0.70), ...P(0.32, 0.92), ...P(0.46, 0.64));
+        ctx.closePath();
+        ctx.moveTo(...P(0.56, 0.46));
+        ctx.bezierCurveTo(...P(0.64, 0.12), ...P(0.96, 0.10), ...P(0.92, 0.42));
+        ctx.bezierCurveTo(...P(0.90, 0.70), ...P(0.68, 0.92), ...P(0.54, 0.64));
+        ctx.closePath();
+        ctx.moveTo(...P(0.44, 0.45));
+        ctx.bezierCurveTo(...P(0.48, 0.36), ...P(0.52, 0.36), ...P(0.56, 0.45));
+        ctx.bezierCurveTo(...P(0.54, 0.62), ...P(0.46, 0.62), ...P(0.44, 0.45));
+        ctx.closePath();
         break;
-      case 'intestines':
-        this.roundRect(ctx, x, y, w, h, Math.min(w, h) * 0.22);
+      }
+      case 'intestines': {
+        ctx.moveTo(...P(0.18, 0.08));
+        ctx.bezierCurveTo(...P(0.48, 0.00), ...P(0.82, 0.04), ...P(0.90, 0.26));
+        ctx.bezierCurveTo(...P(0.98, 0.48), ...P(0.96, 0.78), ...P(0.78, 0.92));
+        ctx.bezierCurveTo(...P(0.60, 1.02), ...P(0.40, 0.98), ...P(0.28, 0.90));
+        ctx.bezierCurveTo(...P(0.08, 0.80), ...P(0.02, 0.48), ...P(0.10, 0.26));
+        ctx.bezierCurveTo(...P(0.12, 0.14), ...P(0.14, 0.10), ...P(0.18, 0.08));
+        ctx.closePath();
         break;
-      default:
-        this.roundRect(ctx, x, y, w, h, 8);
+      }
+      default: {
+        ctx.moveTo(...P(0.15, 0.30));
+        ctx.bezierCurveTo(...P(0.30, 0.05), ...P(0.70, 0.05), ...P(0.85, 0.30));
+        ctx.bezierCurveTo(...P(0.95, 0.55), ...P(0.75, 0.95), ...P(0.50, 0.95));
+        ctx.bezierCurveTo(...P(0.25, 0.95), ...P(0.05, 0.55), ...P(0.15, 0.30));
+        ctx.closePath();
+      }
     }
   },
 
   drawOrganDetails(ctx, id, x, y, w, h) {
+    const W = w, H = h;
+    const P = (ax, ay) => [x + W * ax, y + H * ay];
+
     ctx.save();
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     ctx.lineWidth = this.S(1);
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    const P = (ax, ay, bx, by, cx2, cy2) => {
+    const curve = (p1, p2, p3) => {
       ctx.beginPath();
-      ctx.moveTo(x + w * ax, y + h * ay);
-      ctx.quadraticCurveTo(x + w * bx, y + h * by, x + w * cx2, y + h * cy2);
+      ctx.moveTo(...P(...p1));
+      ctx.quadraticCurveTo(...P(...p2), ...P(...p3));
       ctx.stroke();
     };
 
     switch (id) {
-      case 'brain':
-        P(0.22, 0.42, 0.38, 0.18, 0.5, 0.4);
-        P(0.5, 0.4, 0.64, 0.2, 0.8, 0.44);
-        P(0.28, 0.62, 0.42, 0.44, 0.52, 0.66);
-        P(0.52, 0.66, 0.64, 0.5, 0.76, 0.66);
+      case 'brain': {
+        curve([0.22,0.42],[0.38,0.18],[0.50,0.40]);
+        curve([0.50,0.40],[0.64,0.20],[0.80,0.44]);
+        curve([0.28,0.62],[0.42,0.44],[0.52,0.66]);
+        curve([0.52,0.66],[0.64,0.50],[0.76,0.66]);
+        curve([0.36,0.24],[0.44,0.32],[0.38,0.44]);
         break;
-      case 'lungs':
+      }
+      case 'lungs': {
         ctx.beginPath();
-        ctx.moveTo(x + w * 0.5, y + h * 0.1);
-        ctx.lineTo(x + w * 0.44, y + h * 0.44);
+        ctx.moveTo(...P(0.50,0.08));
+        ctx.lineTo(...P(0.44,0.42));
         ctx.stroke();
-        P(0.44, 0.44, 0.32, 0.55, 0.3, 0.68);
-        P(0.44, 0.44, 0.56, 0.52, 0.6, 0.64);
+        curve([0.44,0.42],[0.30,0.54],[0.28,0.70]);
+        curve([0.44,0.42],[0.54,0.52],[0.58,0.68]);
+        curve([0.44,0.42],[0.64,0.46],[0.70,0.58]);
         break;
-      case 'heart':
-        P(0.5, 0.42, 0.36, 0.58, 0.46, 0.8);
-        P(0.3, 0.5, 0.44, 0.44, 0.58, 0.52);
+      }
+      case 'heart': {
+        curve([0.50,0.42],[0.36,0.58],[0.46,0.80]);
+        curve([0.30,0.50],[0.44,0.44],[0.58,0.52]);
+        curve([0.58,0.52],[0.66,0.64],[0.54,0.78]);
         break;
-      case 'liver':
-        P(0.12, 0.45, 0.45, 0.5, 0.86, 0.5);
+      }
+      case 'liver': {
+        curve([0.12,0.45],[0.45,0.50],[0.86,0.50]);
+        curve([0.44,0.18],[0.48,0.48],[0.44,0.82]);
         break;
-      case 'stomach':
-        P(0.3, 0.24, 0.72, 0.46, 0.46, 0.8);
+      }
+      case 'stomach': {
+        curve([0.30,0.24],[0.72,0.46],[0.46,0.80]);
+        curve([0.36,0.36],[0.56,0.48],[0.44,0.64]);
         break;
-      case 'intestines':
-        for (const ry of [0.2, 0.38, 0.56, 0.74]) {
+      }
+      case 'gallbladder': {
+        curve([0.50,0.20],[0.44,0.50],[0.52,0.82]);
+        break;
+      }
+      case 'pancreas': {
+        curve([0.08,0.52],[0.50,0.35],[0.92,0.58]);
+        curve([0.30,0.50],[0.36,0.62],[0.42,0.50]);
+        curve([0.58,0.46],[0.64,0.60],[0.70,0.48]);
+        break;
+      }
+      case 'adrenals': {
+        curve([0.26,0.42],[0.46,0.20],[0.66,0.30]);
+        break;
+      }
+      case 'kidneys': {
+        curve([0.55,0.32],[0.74,0.50],[0.55,0.68]);
+        curve([0.55,0.40],[0.66,0.50],[0.55,0.60]);
+        break;
+      }
+      case 'intestines': {
+        // толстая кишка по контуру
+        ctx.lineWidth = this.S(1.5);
+        ctx.beginPath();
+        ctx.moveTo(...P(0.16,0.20));
+        ctx.lineTo(...P(0.84,0.20));
+        ctx.quadraticCurveTo(...P(0.88,0.20), ...P(0.88,0.30));
+        ctx.lineTo(...P(0.88,0.68));
+        ctx.quadraticCurveTo(...P(0.88,0.82), ...P(0.74,0.82));
+        ctx.lineTo(...P(0.26,0.82));
+        ctx.quadraticCurveTo(...P(0.12,0.82), ...P(0.12,0.68));
+        ctx.lineTo(...P(0.12,0.30));
+        ctx.quadraticCurveTo(...P(0.12,0.20), ...P(0.16,0.20));
+        ctx.stroke();
+
+        // тонкие кишки внутри
+        ctx.lineWidth = this.S(1);
+        for (const ry of [0.34, 0.46, 0.58, 0.70]) {
           ctx.beginPath();
-          ctx.moveTo(x + w * 0.12, y + h * ry);
+          ctx.moveTo(...P(0.22, ry));
           for (let i = 0; i < 4; i++) {
-            const ax = 0.12 + (i + 1) * 0.19;
-            const bx = 0.12 + (i + 0.5) * 0.19;
-            ctx.quadraticCurveTo(x + w * bx, y + h * (ry + (i % 2 ? 0.08 : -0.08)),
-                                 x + w * ax, y + h * ry);
+            const ax = 0.22 + (i + 1) * 0.14;
+            const bx = 0.22 + (i + 0.5) * 0.14;
+            ctx.quadraticCurveTo(...P(bx, ry + (i % 2 ? 0.06 : -0.06)), ...P(ax, ry));
           }
           ctx.stroke();
         }
         break;
-      case 'kidneys':
-        P(0.55, 0.32, 0.74, 0.5, 0.55, 0.68);
-        break;
-      case 'pancreas':
-        P(0.08, 0.52, 0.5, 0.35, 0.92, 0.58);
-        break;
-      case 'gallbladder':
-        P(0.5, 0.2, 0.44, 0.5, 0.52, 0.82);
-        break;
+      }
     }
     ctx.restore();
   },
