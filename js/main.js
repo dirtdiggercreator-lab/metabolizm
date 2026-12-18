@@ -8,9 +8,33 @@ window.addEventListener('DOMContentLoaded', () => {
   Panels.init();
   Swipes.init(canvas, state);
 
+  const indEl = document.getElementById('indicators');
+  const sigEl = document.getElementById('signals');
+
+  function renderOverlay(s) {
+    const ind = s.indicators;
+    indEl.innerHTML =
+      `пульс ${ind.pulse}<br>` +
+      `АД ${ind.pressure}<br>` +
+      `t ${ind.temperature}°<br>` +
+      `SpO₂ ${ind.spo2}%`;
+
+    if (!s.signals.length) { sigEl.innerHTML = ''; return; }
+    sigEl.innerHTML = s.signals.map(sig => {
+      const sym = SYMPTOMS[sig.symptomId];
+      const color = Signals.colorFor(sym, sig.severity);
+      return `<span class="signal-badge" style="background:${color}">${sig.label}</span>`;
+    }).join('');
+  }
+
   let n = 0;
-  Loop.start(state, () => {
+  Loop.start(state, (s) => {
     n++;
-    if (n % 3 === 0) Scheme.draw();
+    Indicators.compute(s);
+    Signals.evaluate(s);
+    if (n % 3 === 0) {
+      Scheme.draw();
+      renderOverlay(s);
+    }
   });
 });
