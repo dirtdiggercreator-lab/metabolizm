@@ -44,7 +44,7 @@ const CHAINS = [
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 1.35, cap: 2.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 1.35, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'co2', low: 36, high: 45, lowMultiplier: 0.7, highMultiplier: 1.5, span: 10 }, conditions: [], defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.5, cap: 2.5, loss: 0,
@@ -62,7 +62,7 @@ const CHAINS = [
 
   { id: 'glucose_blood_liver', label: 'Глюкоза: кровь → печень', from: 'blood', to: 'liver', type: 'transport',
     inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
-    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
 
   // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
   { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
@@ -97,11 +97,13 @@ const CHAINS = [
   // === ГОРМОНЫ (поджелудочная) ===
   { id: 'insulin_release', label: 'Инсулин: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'insulin', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', min: 60, node: 'blood' }], defaultPriority: 'normal' },
+    conditions: [{ type: 'substrate', substance: 'glucose', min: 60, node: 'blood' }, { type: 'storageFull', substance: 'insulin', max: 70, node: 'blood' }],
+    defaultPriority: 'normal' },
 
   { id: 'glucagon_release', label: 'Глюкагон: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'glucagon', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', max: 60, node: 'blood' }], defaultPriority: 'normal' }
+    conditions: [{ type: 'substrate', substance: 'glucose', max: 70, node: 'blood' }, { type: 'storageFull', substance: 'glucagon', max: 70, node: 'blood' }],
+    defaultPriority: 'normal' }
 ];
 
 // === Минимальные линии потребления/поступления (для проверки движка) ===
