@@ -37,16 +37,9 @@ html, body {
   display:flex; flex-direction:column; align-items:flex-end; gap:2px;
   font-size:12px; line-height:1.3; color:#b8c2d0; pointer-events:none;
 }
-#indicators .ind-row {
-  display:flex; align-items:baseline; justify-content:flex-end; gap:8px;
-  white-space:nowrap;
-}
-#indicators .ind-label { color:#8b95a5; text-align:left; }
-#indicators .ind-value {
-  min-width:46px; text-align:right;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-}
+
+
+
 
 #top-bar { position: relative; }
 #log-btn {
@@ -84,3 +77,17 @@ html, body {
 #life-info { display:flex; flex-direction:column; gap:1px; }
 .life-row { font-size:12px; line-height:1.3; color:#b8c2d0; white-space:nowrap; }
 #signals { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+
+#indicators { width: 170px; }
+.ind-bar-row { display:flex; align-items:center; gap:6px; margin-bottom:3px; }
+.ind-bar-label { width:42px; font-size:11px; color:#8b95a5; text-align:right; }
+.ind-bar {
+  position:relative; flex:1; height:16px; background:#2a2f3a;
+  border-radius:5px; overflow:hidden;
+}
+.ind-bar-fill { position:absolute; left:0; top:0; bottom:0; border-radius:5px; }
+.ind-bar-text {
+  position:relative; z-index:1; display:block; text-align:center;
+  font-size:11px; line-height:16px; color:#0e1014; font-weight:600;
+  font-variant-numeric: tabular-nums;
+}

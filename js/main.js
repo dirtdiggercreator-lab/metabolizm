@@ -13,19 +13,50 @@ window.addEventListener('DOMContentLoaded', () => {
   const lifeEl = document.getElementById('life-info');
   const sigEl = document.getElementById('signals');
 
+  // оценка "хорошести" 0..100 для индикатора
+  function scoreOf(value, bad, good) {
+    const v = Number(value);
+    const t = (v - bad) / (good - bad);
+    return Math.max(0, Math.min(100, t * 100));
+  }
+  function scoreOfDeviation(value, center, badDelta) {
+    const d = Math.abs(Number(value) - center);
+    const t = 1 - d / badDelta;
+    return Math.max(0, Math.min(100, t * 100));
+  }
+  function colorOf(score) {
+    // 0 -> красный (hue 0), 60 -> жёлтый, 100 -> зелёный (hue 120)
+    const hue = Math.round(score * 1.2);
+    return `hsl(${hue}, 70%, 55%)`;
+  }
+  function bar(label, score, text) {
+    return `<div class="ind-bar-row"><span class="ind-bar-label">${label}</span>` +
+           `<div class="ind-bar"><div class="ind-bar-fill" style="width:${score}%;background:${colorOf(score)}"></div>` +
+           `<span class="ind-bar-text">${text}</span></div></div>`;
+  }
+
   function renderOverlay(s) {
     const ind = s.indicators;
     const stageLabel = (STAGES[s.stage] && STAGES[s.stage].label) || s.stage;
     lifeEl.innerHTML =
       `<div class="life-row">возраст: ${State.ageYears(s).toFixed(1)} г</div>` +
       `<div class="life-row">этап: ${stageLabel}</div>`;
+
+    // оценки: 100 = хорошо, 0 = плохо
+    const pulseScore = scoreOfDeviation(ind.pulse, 70, 60);
+    const pressureScore = scoreOfDeviation(ind.pressure, 115, 55);
+    const tempScore = scoreOfDeviation(ind.temperature, 36.6, 2.5);
+    const spo2Score = scoreOf(ind.spo2, 70, 96);
+    const respScore = scoreOfDeviation(ind.respiration, 15, 15);
+    const wearScore = 100 - Math.min(100, (s.wearTotal || 0) * 2);
+
     indEl.innerHTML =
-      `<div class="ind-row"><span class="ind-label">пульс</span><span class="ind-value">${ind.pulse}</span></div>` +
-      `<div class="ind-row"><span class="ind-label">АД</span><span class="ind-value">${ind.pressure}</span></div>` +
-      `<div class="ind-row"><span class="ind-label">t</span><span class="ind-value">${Number(ind.temperature).toFixed(1)}°</span></div>` +
-      `<div class="ind-row"><span class="ind-label">SpO₂</span><span class="ind-value">${ind.spo2}%</span></div>` +
-      `<div class="ind-row"><span class="ind-label">дых.</span><span class="ind-value">${ind.respiration}</span></div>` +
-      `<div class="ind-row"><span class="ind-label">износ</span><span class="ind-value">${(s.wearTotal || 0).toFixed(1)}%</span></div>`;
+      bar('пульс', pulseScore, ind.pulse) +
+      bar('АД', pressureScore, ind.pressure) +
+      bar('t', tempScore, Number(ind.temperature).toFixed(1) + '°') +
+      bar('SpO₂', spo2Score, ind.spo2 + '%') +
+      bar('дых', respScore, ind.respiration) +
+      bar('износ', wearScore, (s.wearTotal || 0).toFixed(1) + '%');
 
     if (!s.signals.length) { sigEl.innerHTML = ''; return; }
     sigEl.innerHTML = s.signals.map(sig => {
