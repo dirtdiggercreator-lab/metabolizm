@@ -9,11 +9,12 @@
 <body>
   <div id="app">
     <header id="top-bar">Метаболизм</header>
-    <main id="scheme-container"></main>
+    <main id="scheme-container">
+      <canvas id="scheme-canvas"></canvas>
+    </main>
     <footer id="bottom-bar"></footer>
   </div>
 
-  <!-- data -->
   <script src="js/data/organs.js"></script>
   <script src="js/data/substances.js"></script>
   <script src="js/data/chains.js"></script>
@@ -27,7 +28,6 @@
   <script src="js/data/conditions.js"></script>
   <script src="js/data/chronic.js"></script>
 
-  <!-- core -->
   <script src="js/core/state.js"></script>
   <script src="js/core/engine.js"></script>
   <script src="js/core/ui.js"></script>
@@ -35,7 +35,6 @@
   <script src="js/core/events.js"></script>
   <script src="js/core/rng.js"></script>
 
-  <!-- systems -->
   <script src="js/systems/organs.js"></script>
   <script src="js/systems/metabolism.js"></script>
   <script src="js/systems/signals.js"></script>
@@ -51,12 +50,10 @@
   <script src="js/systems/conditions.js"></script>
   <script src="js/systems/status.js"></script>
 
-  <!-- ui -->
   <script src="js/ui/scheme.js"></script>
   <script src="js/ui/panels.js"></script>
   <script src="js/ui/swipes.js"></script>
 
-  <!-- entry -->
   <script src="js/main.js"></script>
 </body>
 </html>
