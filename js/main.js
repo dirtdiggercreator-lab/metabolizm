@@ -7,6 +7,7 @@ window.addEventListener('DOMContentLoaded', () => {
   Scheme.init(canvas, state);
   Panels.init();
   Swipes.init(canvas, state);
+  Logger.init();
 
   const indEl = document.getElementById('indicators');
   const sigEl = document.getElementById('signals');
@@ -33,6 +34,8 @@ window.addEventListener('DOMContentLoaded', () => {
     n++;
     Indicators.compute(s);
     Signals.evaluate(s);
+    Logger.checkEvents(s);
+    if (n % 10 === 0) Logger.snapshot(s);
     if (n % 3 === 0) {
       Scheme.draw();
       renderOverlay(s);

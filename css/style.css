@@ -51,3 +51,31 @@ html, body {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
+
+#top-bar { position: relative; }
+#log-btn {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: #3d4452; color: #cfd8e3; border: none; border-radius: 8px;
+  padding: 6px 10px; font-size: 13px;
+}
+#log-overlay {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(10, 12, 16, 0.97);
+  flex-direction: column;
+}
+#log-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; background: #232833; border-bottom: 1px solid #2e3440;
+  color: #e6e6e6; font-size: 14px;
+}
+#log-header button {
+  background: #3d4452; color: #cfd8e3; border: none; border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; margin-left: 6px;
+}
+#log-content {
+  flex: 1; margin: 0; padding: 10px;
+  font-size: 11px; line-height: 1.45;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: #b8c2d0; white-space: pre-wrap;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}

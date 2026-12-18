@@ -8,13 +8,27 @@
 </head>
 <body>
   <div id="app">
-    <header id="top-bar">Метаболизм</header>
+    <header id="top-bar">
+      <span>Метаболизм</span>
+      <button id="log-btn">Логи</button>
+    </header>
     <main id="scheme-container">
       <canvas id="scheme-canvas"></canvas>
       <div id="signals"></div>
       <div id="indicators"></div>
     </main>
     <footer id="bottom-bar"></footer>
+  </div>
+
+  <div id="log-overlay">
+    <div id="log-header">
+      <span>Логи</span>
+      <div>
+        <button id="log-copy">Копировать</button>
+        <button id="log-close">Закрыть</button>
+      </div>
+    </div>
+    <pre id="log-content"></pre>
   </div>
 
   <script src="js/data/organs.js"></script>
@@ -51,6 +65,7 @@
   <script src="js/systems/wishes.js"></script>
   <script src="js/systems/conditions.js"></script>
   <script src="js/systems/status.js"></script>
+  <script src="js/systems/logger.js"></script>
 
   <script src="js/ui/scheme.js"></script>
   <script src="js/ui/panels.js"></script>
