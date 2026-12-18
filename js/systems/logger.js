@@ -53,7 +53,7 @@ const Logger = {
       `O2=${f(s.oxygen)} CO2=${f(s.co2)} глю=${f(s.glucose)} H2O=${f(s.water)} ` +
       `отх=${f(s.waste)} инс=${f(s.insulin)} глк=${f(s.glucagon)} ` +
       `пульс=${ind.pulse} АД=${ind.pressure} t=${ind.temperature} SpO2=${ind.spo2} дых=${ind.respiration} ` +
-      `жир=${state.fatStore} тонус=${state.tone} ` +
+      `жир=${state.fatStore} тонус=${state.tone} изн=${(state.wearTotal||0).toFixed(1)} ` +
       `сигн=[${sig}]`
     );
   },

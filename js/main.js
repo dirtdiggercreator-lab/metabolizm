@@ -10,16 +10,22 @@ window.addEventListener('DOMContentLoaded', () => {
   Logger.init();
 
   const indEl = document.getElementById('indicators');
+  const lifeEl = document.getElementById('life-info');
   const sigEl = document.getElementById('signals');
 
   function renderOverlay(s) {
     const ind = s.indicators;
+    const stageLabel = (STAGES[s.stage] && STAGES[s.stage].label) || s.stage;
+    lifeEl.innerHTML =
+      `<div class="life-row">возраст: ${State.ageYears(s).toFixed(1)} г</div>` +
+      `<div class="life-row">этап: ${stageLabel}</div>`;
     indEl.innerHTML =
       `<div class="ind-row"><span class="ind-label">пульс</span><span class="ind-value">${ind.pulse}</span></div>` +
       `<div class="ind-row"><span class="ind-label">АД</span><span class="ind-value">${ind.pressure}</span></div>` +
       `<div class="ind-row"><span class="ind-label">t</span><span class="ind-value">${Number(ind.temperature).toFixed(1)}°</span></div>` +
       `<div class="ind-row"><span class="ind-label">SpO₂</span><span class="ind-value">${ind.spo2}%</span></div>` +
-      `<div class="ind-row"><span class="ind-label">дых.</span><span class="ind-value">${ind.respiration}</span></div>`;
+      `<div class="ind-row"><span class="ind-label">дых.</span><span class="ind-value">${ind.respiration}</span></div>` +
+      `<div class="ind-row"><span class="ind-label">износ</span><span class="ind-value">${(s.wearTotal || 0).toFixed(1)}%</span></div>`;
 
     if (!s.signals.length) { sigEl.innerHTML = ''; return; }
     sigEl.innerHTML = s.signals.map(sig => {
