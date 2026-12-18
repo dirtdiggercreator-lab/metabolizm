@@ -1,1 +1,18 @@
-// swipes.js — обработка тапов и свайпов.
+// swipes.js — обработка тапов по схеме.
+const Swipes = {
+  init(canvas, state) {
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const lx = (sx - Scheme.offsetX) / Scheme.scale;
+      const ly = (sy - Scheme.offsetY) / Scheme.scale;
+      const id = Scheme.hitTest(lx, ly);
+      if (id) {
+        Scheme.selected = id;
+        Panels.showOrgan(id, state);
+        Scheme.draw();
+      }
+    });
+  }
+};
