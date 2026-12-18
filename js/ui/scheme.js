@@ -25,6 +25,21 @@ const Scheme = {
     { id: 'intestines',  x: 110.5, y: 475.5, w: 179, h: 119 }
   ],
 
+  bodyPts: [
+    [188,116],
+    [186,152],[150,153],[120,164],[100,186],[84,206],
+    [72,250],[64,320],[58,395],[54,450],[60,498],
+    [88,502],[93,455],[100,395],[106,330],[112,270],[124,238],
+    [116,300],[106,380],[99,470],[95,555],
+    [96,625],[103,686],[156,686],[166,655],[178,615],[195,598],
+    [205,598],[222,615],[234,655],[244,686],[297,686],
+    [304,625],[305,555],[301,470],[294,380],[284,300],[276,238],
+    [288,270],[294,330],[300,395],[307,455],[312,502],
+    [340,498],[346,450],[342,395],[336,320],[328,250],
+    [316,206],[300,186],[280,164],[250,153],[214,152],
+    [212,116]
+  ],
+
   arteryPaths: [
     [[200,246],[198,196],[196,150],[190,120],[184,102]],
     [[200,246],[202,196],[204,150],[210,120],[216,102]],
@@ -125,56 +140,16 @@ const Scheme = {
   },
 
   bodyPath(ctx) {
-    // шея
-    ctx.moveTo(...this.L(184,116));
-    ctx.lineTo(...this.L(216,116));
-    ctx.lineTo(...this.L(216,154));
-    ctx.lineTo(...this.L(184,154));
-    ctx.closePath();
-
-    // торс
-    ctx.moveTo(...this.L(184,154));
-    ctx.bezierCurveTo(...this.L(150,156), ...this.L(120,164), ...this.L(108,188));
-    ctx.bezierCurveTo(...this.L(96,220), ...this.L(92,280), ...this.L(96,340));
-    ctx.bezierCurveTo(...this.L(100,400), ...this.L(92,480), ...this.L(90,560));
-    ctx.bezierCurveTo(...this.L(90,585), ...this.L(96,600), ...this.L(110,600));
-    ctx.lineTo(...this.L(290,600));
-    ctx.bezierCurveTo(...this.L(304,600), ...this.L(310,585), ...this.L(310,560));
-    ctx.bezierCurveTo(...this.L(308,480), ...this.L(300,400), ...this.L(304,340));
-    ctx.bezierCurveTo(...this.L(308,280), ...this.L(304,220), ...this.L(292,188));
-    ctx.bezierCurveTo(...this.L(280,164), ...this.L(250,156), ...this.L(216,154));
-    ctx.closePath();
-
-    // левая рука
-    ctx.moveTo(...this.L(108,170));
-    ctx.bezierCurveTo(...this.L(80,190), ...this.L(64,250), ...this.L(58,330));
-    ctx.bezierCurveTo(...this.L(52,410), ...this.L(50,460), ...this.L(58,492));
-    ctx.bezierCurveTo(...this.L(66,502), ...this.L(80,498), ...this.L(82,482));
-    ctx.bezierCurveTo(...this.L(78,430), ...this.L(82,370), ...this.L(90,310));
-    ctx.bezierCurveTo(...this.L(96,260), ...this.L(104,220), ...this.L(116,190));
-    ctx.closePath();
-
-    // правая рука
-    ctx.moveTo(...this.L(292,170));
-    ctx.bezierCurveTo(...this.L(320,190), ...this.L(336,250), ...this.L(342,330));
-    ctx.bezierCurveTo(...this.L(348,410), ...this.L(350,460), ...this.L(342,492));
-    ctx.bezierCurveTo(...this.L(334,502), ...this.L(320,498), ...this.L(318,482));
-    ctx.bezierCurveTo(...this.L(322,430), ...this.L(318,370), ...this.L(310,310));
-    ctx.bezierCurveTo(...this.L(304,260), ...this.L(296,220), ...this.L(284,190));
-    ctx.closePath();
-
-    // левая нога
-    ctx.moveTo(...this.L(96,600));
-    ctx.bezierCurveTo(...this.L(92,640), ...this.L(94,680), ...this.L(100,690));
-    ctx.lineTo(...this.L(158,690));
-    ctx.bezierCurveTo(...this.L(166,670), ...this.L(174,630), ...this.L(182,600));
-    ctx.closePath();
-
-    // правая нога
-    ctx.moveTo(...this.L(304,600));
-    ctx.bezierCurveTo(...this.L(308,640), ...this.L(306,680), ...this.L(300,690));
-    ctx.lineTo(...this.L(242,690));
-    ctx.bezierCurveTo(...this.L(234,670), ...this.L(226,630), ...this.L(218,600));
+    const P = this.bodyPts.map(p => this.L(p[0], p[1]));
+    const n = P.length;
+    ctx.beginPath();
+    const m0 = [(P[0][0] + P[n - 1][0]) / 2, (P[0][1] + P[n - 1][1]) / 2];
+    ctx.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) {
+      const cur = P[i], next = P[(i + 1) % n];
+      const mid = [(cur[0] + next[0]) / 2, (cur[1] + next[1]) / 2];
+      ctx.quadraticCurveTo(cur[0], cur[1], mid[0], mid[1]);
+    }
     ctx.closePath();
   },
 
@@ -640,53 +615,77 @@ const Scheme = {
     ctx.restore();
   },
 
+  hexToRgba(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  },
+
   drawOrgan(ctx, sh, health, selected) {
     const [px, py] = this.L(sh.x, sh.y);
     const sw = this.S(sh.w), shh = this.S(sh.h);
     const color = this.healthColor(health);
+    const level = Math.max(0, Math.min(1, (70 - health) / 70));
+    const pulse = level > 0.55 ? 0.72 + 0.28 * Math.sin(performance.now() / 200) : 1;
 
     ctx.save();
     ctx.beginPath();
     this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
     ctx.closePath();
 
+    // полупрозрачная «стеклянная» заливка с внутренним свечением
+    const cx = px + sw / 2, cy = py + shh / 2;
+    const grad = ctx.createRadialGradient(cx, cy, this.S(1), cx, cy, Math.max(sw, shh) * 0.72);
+    grad.addColorStop(0, this.hexToRgba(color, 0.42 + 0.12 * level));
+    grad.addColorStop(0.65, this.hexToRgba(color, 0.26 + 0.10 * level));
+    grad.addColorStop(1, this.hexToRgba(color, 0.15 + 0.10 * level));
+    ctx.fillStyle = grad;
+
     ctx.shadowColor = color;
-    ctx.shadowBlur = this.S(selected ? 16 : 9);
-    ctx.fillStyle = color;
-    ctx.globalAlpha = selected ? 0.94 : 0.80;
+    ctx.shadowBlur = this.S((selected ? 12 : 8) + 22 * level) * pulse;
     ctx.fill();
     ctx.shadowBlur = 0;
 
+    // детали внутри + мягкий блик
     ctx.save();
     ctx.clip();
-    const g = ctx.createRadialGradient(
-      px + sw * 0.5, py + shh * 0.5, this.S(2),
-      px + sw * 0.5, py + shh * 0.5, Math.max(sw, shh) * 0.72
-    );
-    g.addColorStop(0, 'rgba(255,255,255,0.34)');
-    g.addColorStop(0.42, 'rgba(255,255,255,0.07)');
-    g.addColorStop(1, 'rgba(0,0,0,0.28)');
-    ctx.fillStyle = g;
-    ctx.fillRect(px - 4, py - 4, sw + 8, shh + 8);
     this.drawOrganDetails(ctx, sh.id, px, py, sw, shh);
+    const g2 = ctx.createRadialGradient(
+      px + sw * 0.34, py + shh * 0.28, this.S(1),
+      px + sw * 0.5, py + shh * 0.5, Math.max(sw, shh) * 0.75
+    );
+    g2.addColorStop(0, 'rgba(255,255,255,0.22)');
+    g2.addColorStop(0.5, 'rgba(255,255,255,0.03)');
+    g2.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(px - 4, py - 4, sw + 8, shh + 8);
     ctx.restore();
 
+    // светящийся контур (агрессивнее при проблемах)
     ctx.beginPath();
     this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
-    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-    ctx.lineWidth = this.S(1);
+    ctx.closePath();
+    ctx.strokeStyle = this.hexToRgba(color, 0.85);
+    ctx.lineWidth = this.S(1.3);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = this.S(6 + 16 * level) * pulse;
     ctx.stroke();
+    ctx.shadowBlur = 0;
+
     ctx.restore();
 
+    // цифры здоровья
     if (sw >= 18 && shh >= 10) {
       const healthy = health >= 70;
       const strong = selected || !healthy;
-      const alpha = strong ? 0.95 : 0.4;
+      const alpha = strong ? 0.95 : 0.42;
       const fs = strong ? Math.max(9, Math.min(12, shh * 0.7)) : Math.max(7, Math.min(9, shh * 0.55));
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0,0,0,0.7)';
+      ctx.shadowColor = 'rgba(0,0,0,0.8)';
       ctx.shadowBlur = this.S(3);
       ctx.font = `600 ${fs}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
@@ -723,38 +722,49 @@ const Scheme = {
     ctx.clearRect(0, 0, w, h);
 
     const t = performance.now() / 450;
-    const pulse = 1 + Math.sin(t) * 0.05;
+    const pulseSize = 1 + Math.sin(t) * 0.05;
     const pad = 8;
-    const sw = (w - pad * 2) * pulse;
-    const sh = (h - pad * 2) * pulse;
+    const sw = (w - pad * 2) * pulseSize;
+    const sh = (h - pad * 2) * pulseSize;
     const x = (w - sw) / 2, y = (h - sh) / 2;
     const color = this.healthColor(health);
+    const level = Math.max(0, Math.min(1, (70 - health) / 70));
+    const pulse = level > 0.55 ? 0.75 + 0.25 * Math.sin(performance.now() / 200) : 1;
 
     ctx.save();
     ctx.beginPath();
     this.drawOrganShape(ctx, id, x, y, sw, sh);
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(x + sw / 2, y + sh / 2, 1, x + sw / 2, y + sh / 2, Math.max(sw, sh) * 0.72);
+    grad.addColorStop(0, this.hexToRgba(color, 0.5 + 0.12 * level));
+    grad.addColorStop(0.65, this.hexToRgba(color, 0.3 + 0.1 * level));
+    grad.addColorStop(1, this.hexToRgba(color, 0.18 + 0.1 * level));
+    ctx.fillStyle = grad;
     ctx.shadowColor = color;
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.92;
+    ctx.shadowBlur = 12 + 18 * level;
     ctx.fill();
     ctx.shadowBlur = 0;
 
     ctx.save();
     ctx.clip();
-    const g = ctx.createRadialGradient(x + sw * 0.5, y + sh * 0.5, 1, x + sw * 0.5, y + sh * 0.5, Math.max(sw, sh) * 0.75);
-    g.addColorStop(0, 'rgba(255,255,255,0.4)');
-    g.addColorStop(0.45, 'rgba(255,255,255,0.08)');
-    g.addColorStop(1, 'rgba(0,0,0,0.25)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - 4, y - 4, sw + 8, sh + 8);
     this.drawOrganDetails(ctx, id, x, y, sw, sh);
     ctx.restore();
+
+    ctx.beginPath();
+    this.drawOrganShape(ctx, id, x, y, sw, sh);
+    ctx.closePath();
+    ctx.strokeStyle = this.hexToRgba(color, 0.85);
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8 + 14 * level * pulse;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
     ctx.restore();
 
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
     ctx.shadowBlur = 4;
     ctx.font = '700 16px system-ui, sans-serif';
     ctx.textAlign = 'center';
