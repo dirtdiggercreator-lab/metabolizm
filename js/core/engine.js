@@ -1,5 +1,4 @@
-// engine.js — расчёт графа за тик (упрощённая версия: линии применяются по порядку,
-// при нехватке ресурса линия берёт сколько есть; пропорциональный дележ — позже).
+// engine.js — расчёт графа за тик. Потоки идут между пулами узлов (органов/крови/мира).
 const Engine = {
   tick(state, dt) {
     for (const line of CHAINS) {
@@ -10,22 +9,23 @@ const Engine = {
 
   _conditionsOk(line, state) {
     for (const c of (line.conditions || [])) {
+      const node = c.node || line.from;
+      const pool = state.pools[node] || {};
       switch (c.type) {
         case 'substrate': {
-          const v = state.substances[c.substance];
-          if (v === undefined) return false;
+          const v = pool[c.substance] || 0;
           if (c.min !== undefined && v < c.min) return false;
           if (c.max !== undefined && v > c.max) return false;
           break;
         }
         case 'helper': {
-          const v = state.substances[c.substance];
-          if (v === undefined || v < c.min) return false;
+          const v = pool[c.substance] || 0;
+          if (v < c.min) return false;
           break;
         }
         case 'storageFull': {
-          const v = state.substances[c.substance];
-          if (v === undefined || v > c.max) return false;
+          const v = pool[c.substance] || 0;
+          if (v > c.max) return false;
           break;
         }
         case 'access': {
@@ -42,30 +42,27 @@ const Engine = {
   },
 
   _applyLine(line, state, dt) {
-    // доступный вход
+    const fromPool = state.pools[line.from] || {};
+    const toPool = state.pools[line.to] || {};
+
     let available = Infinity;
     for (const inp of (line.inputs || [])) {
-      const v = state.substances[inp.substance] || 0;
+      const v = fromPool[inp.substance] || 0;
       available = Math.min(available, v / inp.amount);
     }
-    if (available === Infinity) available = 0;
+    if (available === Infinity && (line.inputs || []).length > 0) available = 0;
 
-    // желаемый поток за тик
     const want = line.baseRate * dt;
-
-    // ограничения
     const flow = Math.min(available, want, line.cap || Infinity);
-
     if (flow <= 0) return;
 
-    // списать входы
     for (const inp of (line.inputs || [])) {
-      state.substances[inp.substance] -= flow * inp.amount;
+      fromPool[inp.substance] = (fromPool[inp.substance] || 0) - flow * inp.amount;
     }
-    // начислить выходы (с учётом потерь)
     const lossFactor = 1 - (line.loss || 0);
     for (const out of (line.outputs || [])) {
-      state.substances[out.substance] += flow * out.amount * lossFactor;
+      const cur = toPool[out.substance] || 0;
+      toPool[out.substance] = Math.min(100, cur + flow * out.amount * lossFactor);
     }
   }
 };

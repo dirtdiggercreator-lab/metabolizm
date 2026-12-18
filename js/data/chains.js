@@ -68,13 +68,13 @@ const CHAINS = [
   { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
     inputs: [{ substance: 'glucose', amount: 2 }], outputs: [{ substance: 'glycogen', amount: 1 }],
     baseRate: 0.20, cap: 0.5, loss: 0,
-    conditions: [{ type: 'helper', substance: 'insulin', min: 30 }, { type: 'storageFull', substance: 'glycogen', max: 80 }],
+    conditions: [{ type: 'helper', substance: 'insulin', min: 30, node: 'blood' }, { type: 'storageFull', substance: 'glycogen', max: 80 }],
     defaultPriority: 'normal' },
 
   { id: 'glycogen_break', label: 'Гликоген: разборка в печени', from: 'liver', to: 'liver', type: 'break',
     inputs: [{ substance: 'glycogen', amount: 1 }], outputs: [{ substance: 'glucose', amount: 2 }],
     baseRate: 0.15, cap: 0.4, loss: 0,
-    conditions: [{ type: 'helper', substance: 'glucagon', min: 30 }], defaultPriority: 'normal' },
+    conditions: [{ type: 'helper', substance: 'glucagon', min: 30, node: 'blood' }], defaultPriority: 'normal' },
 
   // === ВОДА ===
   { id: 'water_blood_kidneys', label: 'Вода: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
@@ -97,11 +97,11 @@ const CHAINS = [
   // === ГОРМОНЫ (поджелудочная) ===
   { id: 'insulin_release', label: 'Инсулин: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'insulin', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', min: 80 }], defaultPriority: 'normal' },
+    conditions: [{ type: 'substrate', substance: 'glucose', min: 80, node: 'blood' }], defaultPriority: 'normal' },
 
   { id: 'glucagon_release', label: 'Глюкагон: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'glucagon', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', max: 50 }], defaultPriority: 'normal' }
+    conditions: [{ type: 'substrate', substance: 'glucose', max: 50, node: 'blood' }], defaultPriority: 'normal' }
 ];
 
 // === Минимальные линии потребления/поступления (для проверки движка) ===

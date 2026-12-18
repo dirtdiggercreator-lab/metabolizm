@@ -1,22 +1,29 @@
-// state.js — создание стартового состояния и базовые операции над ним.
+// state.js — состояние организма. Пулы веществ — у каждого узла свои (кровь, органы).
 const State = {
   create() {
-    const substances = {};
-    for (const id in SUBSTANCES) substances[id] = SUBSTANCES[id].startValue;
+    const pools = {};
+    pools.world = {};                      // мир — источник, значения не храним
+
+    pools.blood = {};
+    for (const id in SUBSTANCES) pools.blood[id] = SUBSTANCES[id].startValue;
 
     const organs = {};
     for (const id in ORGANS) {
       const o = ORGANS[id];
+      pools[id] = {};
+      for (const sid in SUBSTANCES) pools[id][sid] = Math.round(SUBSTANCES[sid].startValue * 0.7);
       organs[id] = {
         health: o.startHealth, load: 0, wear: 0,
         status: 'normal', reserve: o.reserveMax,
         repairProgress: 0, chronic: null, access: 'normal'
       };
     }
+    pools.liver.glycogen = SUBSTANCES.glycogen.startValue; // запас гликогена в печени
 
     return {
       elapsedSeconds: 0,
-      substances,
+      pools,
+      substances: pools.blood,             // алиас: «анализ крови» читает кровь
       organs,
       fatStore: BALANCE.startFatStore,
       fatOverload: BALANCE.startFatOverload,
@@ -38,6 +45,5 @@ const State = {
     };
   },
 
-  // возраст в годах
   ageYears(state) { return state.elapsedSeconds / BALANCE.secondsPerGameYear; }
 };
