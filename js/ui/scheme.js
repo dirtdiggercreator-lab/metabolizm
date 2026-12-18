@@ -1,4 +1,4 @@
-// scheme.js — рендер схемы организма на Canvas (человеческий силуэт + органы).
+// scheme.js — рендер схемы организма на Canvas.
 const Scheme = {
   canvas: null, ctx: null,
   logicalW: 400, logicalH: 700,
@@ -6,21 +6,22 @@ const Scheme = {
   state: null,
   selected: null,
 
+  // обновлённые размеры/позиции: мелкие органы шире, чтобы влезали цифры и удобно тапать
   shapes: [
     { id: 'brain',       x: 170, y: 55,  w: 60,  h: 45 },
-    { id: 'thyroid',     x: 187, y: 145, w: 26,  h: 16 },
-    { id: 'lungs',       x: 120, y: 195, w: 70,  h: 100 },
-    { id: 'lungs',       x: 210, y: 195, w: 70,  h: 100 },
-    { id: 'heart',       x: 175, y: 235, w: 50,  h: 55 },
-    { id: 'liver',       x: 110, y: 310, w: 85,  h: 55 },
-    { id: 'stomach',     x: 225, y: 320, w: 60,  h: 50 },
-    { id: 'gallbladder', x: 105, y: 365, w: 25,  h: 20 },
-    { id: 'pancreas',    x: 165, y: 385, w: 70,  h: 18 },
-    { id: 'adrenals',    x: 118, y: 400, w: 25,  h: 12 },
-    { id: 'adrenals',    x: 257, y: 400, w: 25,  h: 12 },
-    { id: 'kidneys',     x: 115, y: 415, w: 40,  h: 50 },
-    { id: 'kidneys',     x: 245, y: 415, w: 40,  h: 50 },
-    { id: 'intestines',  x: 130, y: 470, w: 140, h: 110 }
+    { id: 'thyroid',     x: 176, y: 128, w: 48,  h: 20 },
+    { id: 'lungs',       x: 116, y: 195, w: 74,  h: 100 },
+    { id: 'lungs',       x: 210, y: 195, w: 74,  h: 100 },
+    { id: 'heart',       x: 172, y: 232, w: 56,  h: 60 },
+    { id: 'liver',       x: 104, y: 306, w: 96,  h: 58 },
+    { id: 'stomach',     x: 224, y: 314, w: 72,  h: 56 },
+    { id: 'gallbladder', x: 96,  y: 366, w: 46,  h: 22 },
+    { id: 'pancreas',    x: 158, y: 380, w: 78,  h: 22 },
+    { id: 'adrenals',    x: 110, y: 404, w: 46,  h: 20 },
+    { id: 'adrenals',    x: 244, y: 404, w: 46,  h: 20 },
+    { id: 'kidneys',     x: 112, y: 428, w: 42,  h: 50 },
+    { id: 'kidneys',     x: 246, y: 428, w: 42,  h: 50 },
+    { id: 'intestines',  x: 120, y: 482, w: 160, h: 106 }
   ],
 
   init(canvas, state) {
@@ -40,7 +41,7 @@ const Scheme = {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
 
-    const rightPanel = 125;   // место под индикаторы справа
+    const rightPanel = 125;
     const padX = 6;
     const availW = Math.max(80, w - rightPanel - padX * 2);
     const availH = Math.max(80, h - 20);
@@ -60,11 +61,21 @@ const Scheme = {
   },
 
   hitTest(lx, ly) {
+    // сначала точное попадание
     for (let i = this.shapes.length - 1; i >= 0; i--) {
       const sh = this.shapes[i];
       if (lx >= sh.x && lx <= sh.x + sh.w && ly >= sh.y && ly <= sh.y + sh.h) return sh.id;
     }
-    return null;
+    // затем с запасом — предпочитаем самый маленький орган (он самый «точный»)
+    let best = null, bestArea = Infinity;
+    const m = 8;
+    for (const sh of this.shapes) {
+      if (lx >= sh.x - m && lx <= sh.x + sh.w + m && ly >= sh.y - m && ly <= sh.y + sh.h + m) {
+        const area = sh.w * sh.h;
+        if (area < bestArea) { bestArea = area; best = sh.id; }
+      }
+    }
+    return best;
   },
 
   draw() {
@@ -95,25 +106,20 @@ const Scheme = {
   },
 
   drawBody(ctx) {
-    const fill = '#2a2f3a', stroke = '#3d4452';
+    // приглушённый «кожаный» оттенок (тёмный, чтобы не рябило на тёмном фоне)
+    const fill = '#423a34';
+    const stroke = '#63564b';
     ctx.save();
     ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = this.S(2);
 
-    // голова
     const [hx, hy] = this.L(200, 78);
     ctx.beginPath(); ctx.arc(hx, hy, this.S(52), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // шея
     this._poly(ctx, [[184,122],[216,122],[216,154],[184,154]]); ctx.fill(); ctx.stroke();
-    // торс
     this._poly(ctx, [[120,150],[280,150],[305,200],[310,600],[90,600],[95,200]]); ctx.fill(); ctx.stroke();
-    // левая рука
     this._poly(ctx, [[118,165],[70,195],[55,440],[85,445],[100,230]]); ctx.fill(); ctx.stroke();
-    // правая рука
     this._poly(ctx, [[282,165],[330,195],[345,440],[315,445],[300,230]]); ctx.fill(); ctx.stroke();
-    // левая нога
     this._poly(ctx, [[100,600],[100,690],[165,690],[185,600]]); ctx.fill(); ctx.stroke();
-    // правая нога
     this._poly(ctx, [[300,600],[300,690],[235,690],[215,600]]); ctx.fill(); ctx.stroke();
 
     ctx.restore();
@@ -151,14 +157,15 @@ const Scheme = {
     ctx.fill();
     ctx.restore();
 
-    // число здоровья, если на экране орган достаточно крупный
-    if (sw >= 26 && shh >= 16) {
+    // цифра внутри: размер шрифта подстраивается под высоту органа
+    if (sw >= 20 && shh >= 11) {
+      const fs = Math.max(8, Math.min(12, shh * 0.78));
       ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.font = `600 11px system-ui, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = `600 ${fs}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(Math.round(health), px + sw / 2, py + shh / 2);
+      ctx.fillText(Math.round(health), px + sw / 2, py + shh / 2 + 0.5);
       ctx.restore();
     }
 
