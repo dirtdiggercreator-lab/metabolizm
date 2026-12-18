@@ -21,7 +21,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!pauseBtn) return;
     pauseBtn.classList.toggle('paused', Loop.paused);
     pauseBtn.classList.toggle('active', !Loop.paused && Loop.speed === 1);
-    pauseBtn.textContent = Loop.paused ? '▶' : '⏸';
   }
 
   function syncSpeedBtns() {

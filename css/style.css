@@ -121,8 +121,8 @@ html, body {
 
 /* === КНОПКИ СКОРОСТИ === */
 #speed-controls {
-  position: absolute; right: 8px; bottom: 8px;
-  display: flex; gap: 6px; align-items: center; z-index: 5;
+  margin-left: auto;
+  display: flex; gap: 6px; align-items: center;
 }
 #speed-controls button {
   background: rgba(30,60,92,0.55);
@@ -343,3 +343,8 @@ html, body {
   padding: 6px 8px; white-space: pre-wrap;
   max-height: 45%; overflow: auto;
 }
+
+#speed-pause .icon-play { display: none; }
+#speed-pause.paused .icon-play { display: block; }
+#speed-pause.paused .icon-pause { display: none; }
+#speed-controls button svg { display: block; }

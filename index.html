@@ -28,8 +28,21 @@ window.addEventListener('error', function(e){
       <div id="left-column"><div id="life-info"></div><div id="signals"></div></div>
       <div id="indicators"></div>
       <div id="organ-panel"></div>
+    </main>
+    <footer id="bottom-bar">
+      <button class="bottom-icon-btn" data-panel="analyses" title="Анализы">🩸</button>
+      <button class="bottom-icon-btn" data-panel="encyclopedia" title="Энциклопедия">📖</button>
+      <button class="bottom-icon-btn" data-panel="wishes" title="Желания">🍽</button>
       <div id="speed-controls">
-        <button id="speed-pause" title="Пауза / Плей">⏸</button>
+        <button id="speed-pause" title="Пауза / Плей">
+          <svg class="icon-pause" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+            <rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/>
+            <rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/>
+          </svg>
+          <svg class="icon-play" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+            <polygon points="3,1 12,7 3,13" fill="currentColor"/>
+          </svg>
+        </button>
         <button class="speed-btn" data-speed="2" title="2×">
           <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true">
             <polygon points="0,0 10,7 0,14" fill="currentColor"/>
@@ -45,11 +58,6 @@ window.addEventListener('error', function(e){
           </svg>
         </button>
       </div>
-    </main>
-    <footer id="bottom-bar">
-      <button class="bottom-icon-btn" data-panel="analyses" title="Анализы">🩸</button>
-      <button class="bottom-icon-btn" data-panel="encyclopedia" title="Энциклопедия">📖</button>
-      <button class="bottom-icon-btn" data-panel="wishes" title="Желания">🍽</button>
     </footer>
   </div>
 
