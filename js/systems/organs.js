@@ -45,6 +45,13 @@ const Organs = {
       systemicDamage += depth * 0.4;
     }
 
+    // сердце как насос: ниже 80% эффективности — кровоснабжение хуже, бьёт по всем
+    const heart = state.organs.heart;
+    if (heart) {
+      const eff = Math.max(0, heart.health / 100);
+      if (eff < 0.8) systemicDamage += (0.8 - eff) * 0.5;
+    }
+
     for (const id in state.organs) {
       if (id === 'blood') continue;
       const o = ORGANS[id];
@@ -52,9 +59,9 @@ const Organs = {
       if (!o || !st) continue;
 
       let dmgRate = systemicDamage;
-      if (st.wear > 3) dmgRate += (st.wear - 3) * 0.02;
-      if (st.status === 'inflamed') dmgRate += 0.3;
-      if (st.chronic) dmgRate += 0.1;
+      if (st.wear > 20) dmgRate += (st.wear - 20) * 0.0015;
+      if (st.status === 'inflamed') dmgRate += 0.05;
+      if (st.chronic) dmgRate += 0.02;
       if (id === 'brain' && dmgRate > 0) dmgRate *= 1.5;
 
       if (dmgRate > 0) {

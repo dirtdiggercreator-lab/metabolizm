@@ -44,7 +44,7 @@ const CHAINS = [
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 1.35, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'co2', low: 36, high: 45, lowMultiplier: 0.7, highMultiplier: 1.5, span: 10 }, conditions: [], defaultPriority: 'normal' },
+    baseRate: 1.35, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'co2', low: 34, high: 45, lowMultiplier: 0.7, highMultiplier: 1.5, span: 10 }, conditions: [], defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.5, cap: 2.5, loss: 0,
@@ -102,7 +102,7 @@ const CHAINS = [
 
   { id: 'glucagon_release', label: 'Глюкагон: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'glucagon', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', max: 70, node: 'blood' }, { type: 'storageFull', substance: 'glucagon', max: 70, node: 'blood' }],
+    conditions: [{ type: 'substrate', substance: 'glucose', max: 68, node: 'blood' }, { type: 'storageFull', substance: 'glucagon', max: 70, node: 'blood' }],
     defaultPriority: 'normal' }
 ];
 
