@@ -1,4 +1,4 @@
-// state.js — состояние организма. Пулы веществ — у каждого узла свои (кровь, органы).
+// state.js — состояние организма. Пулы веществ у каждого узла свои.
 const State = {
   create() {
     const pools = {};
@@ -22,6 +22,18 @@ const State = {
     }
     pools.liver.glycogen = SUBSTANCES.glycogen.startValue;
 
+    // план этапов: накопленные секунды с разбросом
+    const stagePlan = [];
+    let acc = 0;
+    for (const id of STAGE_ORDER) {
+      const st = STAGES[id];
+      if (st.durationSec === null) { stagePlan.push({ id, endSec: Infinity }); break; }
+      const spread = BALANCE.stageDurationSpread || 0;
+      const factor = 1 + (Math.random() * 2 - 1) * spread;
+      acc += st.durationSec * factor;
+      stagePlan.push({ id, endSec: acc });
+    }
+
     return {
       elapsedSeconds: 0,
       pools,
@@ -31,7 +43,8 @@ const State = {
       fatOverload: BALANCE.startFatOverload,
       fatInflammation: BALANCE.startFatInflammation,
       tone: BALANCE.startTone,
-      stage: BALANCE.startStage,
+      stage: stagePlan[0].id,
+      stagePlan,
       indicators: { pulse: 70, pressure: 120, temperature: 36.6, spo2: 98, respiration: 15 },
       signals: [],
       activeInvasion: null,

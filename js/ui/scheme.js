@@ -1,4 +1,4 @@
-// scheme.js — рендер схемы организма на Canvas.
+// scheme.js — рендер схемы организма: человеческий силуэт, стилизованные органы, линии связи от мозга.
 const Scheme = {
   canvas: null, ctx: null,
   logicalW: 400, logicalH: 700,
@@ -6,7 +6,6 @@ const Scheme = {
   state: null,
   selected: null,
 
-  // обновлённые размеры/позиции: мелкие органы шире, чтобы влезали цифры и удобно тапать
   shapes: [
     { id: 'brain',       x: 170, y: 55,  w: 60,  h: 45 },
     { id: 'thyroid',     x: 176, y: 128, w: 48,  h: 20 },
@@ -41,14 +40,14 @@ const Scheme = {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
 
-    const rightPanel = 125;
+    const rightPanel = 132;
     const padX = 6;
     const availW = Math.max(80, w - rightPanel - padX * 2);
-    const availH = Math.max(80, h - 20);
+    const availH = Math.max(80, h - 16);
 
     this.scale = Math.min(availW / this.logicalW, availH / this.logicalH);
     this.offsetX = padX + (availW - this.logicalW * this.scale) / 2;
-    this.offsetY = 10 + (availH - this.logicalH * this.scale) / 2;
+    this.offsetY = 8 + (availH - this.logicalH * this.scale) / 2;
   },
 
   L(x, y) { return [this.offsetX + x * this.scale, this.offsetY + y * this.scale]; },
@@ -61,12 +60,10 @@ const Scheme = {
   },
 
   hitTest(lx, ly) {
-    // сначала точное попадание
     for (let i = this.shapes.length - 1; i >= 0; i--) {
       const sh = this.shapes[i];
       if (lx >= sh.x && lx <= sh.x + sh.w && ly >= sh.y && ly <= sh.y + sh.h) return sh.id;
     }
-    // затем с запасом — предпочитаем самый маленький орган (он самый «точный»)
     let best = null, bestArea = Infinity;
     const m = 8;
     for (const sh of this.shapes) {
@@ -86,6 +83,7 @@ const Scheme = {
 
     this.drawBody(ctx);
     this.drawFatOverlay(ctx, s.fatOverload || 0);
+    this.drawConnections(ctx, s);
 
     for (const sh of this.shapes) {
       const st = s.organs[sh.id];
@@ -106,9 +104,7 @@ const Scheme = {
   },
 
   drawBody(ctx) {
-    // приглушённый «кожаный» оттенок (тёмный, чтобы не рябило на тёмном фоне)
-    const fill = '#423a34';
-    const stroke = '#63564b';
+    const fill = '#423a34', stroke = '#63564b';
     ctx.save();
     ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = this.S(2);
 
@@ -145,21 +141,118 @@ const Scheme = {
     ctx.restore();
   },
 
+  drawConnections(ctx, state) {
+    const [bx, by] = this.L(200, 78);
+    const off = this.S(16);
+    for (const sh of this.shapes) {
+      if (sh.id === 'brain') continue;
+      const [ox, oy] = this.L(sh.x + sh.w / 2, sh.y + sh.h / 2);
+      const dx = ox - bx, dy = oy - by;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const active = this.selected === sh.id;
+      const alpha = active ? 0.65 : 0.22;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = this.S(active ? 1.8 : 1.1);
+
+      // бирюзовая — влияние (мозг -> орган)
+      ctx.strokeStyle = '#4fd1c5';
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo((bx + ox) / 2 + nx * off, (by + oy) / 2 + ny * off, ox, oy);
+      ctx.stroke();
+
+      // сиреневая — зависимость (орган -> мозг)
+      ctx.strokeStyle = '#e879b9';
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo((bx + ox) / 2 - nx * off, (by + oy) / 2 - ny * off, ox, oy);
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+
+  drawOrganShape(ctx, id, x, y, w, h) {
+    const cx = x + w / 2, cy = y + h / 2;
+    switch (id) {
+      case 'brain':
+        ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+        break;
+      case 'lungs':
+        ctx.moveTo(x + w * 0.5, y);
+        ctx.bezierCurveTo(x + w, y, x + w, y + h * 0.6, x + w * 0.8, y + h);
+        ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.85, x + w * 0.2, y + h);
+        ctx.bezierCurveTo(x, y + h * 0.6, x, y, x + w * 0.5, y);
+        break;
+      case 'heart':
+        ctx.moveTo(cx, y + h * 0.95);
+        ctx.bezierCurveTo(x - w * 0.1, y + h * 0.55, x + w * 0.2, y, cx, y + h * 0.25);
+        ctx.bezierCurveTo(x + w * 0.8, y, x + w * 1.1, y + h * 0.55, cx, y + h * 0.95);
+        break;
+      case 'liver':
+        ctx.moveTo(x, y + h * 0.35);
+        ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.05, x + w, y + h * 0.25);
+        ctx.quadraticCurveTo(x + w * 0.95, y + h * 0.85, x + w * 0.55, y + h);
+        ctx.quadraticCurveTo(x + w * 0.15, y + h * 0.9, x, y + h * 0.35);
+        break;
+      case 'stomach':
+        ctx.moveTo(x + w * 0.25, y);
+        ctx.bezierCurveTo(x + w, y - h * 0.1, x + w, y + h * 0.8, x + w * 0.55, y + h);
+        ctx.bezierCurveTo(x, y + h * 0.95, x - w * 0.05, y + h * 0.25, x + w * 0.25, y);
+        break;
+      case 'gallbladder':
+        ctx.moveTo(x + w * 0.5, y);
+        ctx.bezierCurveTo(x + w, y, x + w * 0.95, y + h * 0.7, x + w * 0.6, y + h);
+        ctx.bezierCurveTo(x + w * 0.2, y + h * 0.95, x, y + h * 0.5, x + w * 0.5, y);
+        break;
+      case 'pancreas':
+        ctx.moveTo(x, y + h * 0.5);
+        ctx.quadraticCurveTo(x + w * 0.3, y, x + w * 0.7, y + h * 0.2);
+        ctx.quadraticCurveTo(x + w, y + h * 0.2, x + w, y + h * 0.7);
+        ctx.quadraticCurveTo(x + w * 0.7, y + h, x + w * 0.3, y + h * 0.75);
+        ctx.quadraticCurveTo(x, y + h * 0.8, x, y + h * 0.5);
+        break;
+      case 'adrenals':
+        ctx.moveTo(x + w * 0.5, y);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+        break;
+      case 'kidneys':
+        ctx.moveTo(x + w * 0.6, y);
+        ctx.bezierCurveTo(x + w, y, x + w, y + h * 0.4, x + w * 0.75, y + h * 0.5);
+        ctx.bezierCurveTo(x + w, y + h * 0.6, x + w, y + h, x + w * 0.6, y + h);
+        ctx.bezierCurveTo(x, y + h, x, y, x + w * 0.6, y);
+        break;
+      case 'thyroid':
+        ctx.moveTo(x + w * 0.5, y + h * 0.3);
+        ctx.bezierCurveTo(x + w * 0.8, y - h * 0.2, x + w, y + h * 0.2, x + w * 0.5, y + h * 0.7);
+        ctx.bezierCurveTo(x, y + h * 0.2, x + w * 0.2, y - h * 0.2, x + w * 0.5, y + h * 0.3);
+        break;
+      case 'intestines':
+        this.roundRect(ctx, x, y, w, h, Math.min(w, h) * 0.22);
+        break;
+      default:
+        this.roundRect(ctx, x, y, w, h, 8);
+    }
+  },
+
   drawOrgan(ctx, sh, health, selected) {
     const [px, py] = this.L(sh.x, sh.y);
     const sw = this.S(sh.w), shh = this.S(sh.h);
 
     ctx.save();
-    ctx.globalAlpha = 0.88;
+    ctx.globalAlpha = 0.9;
     ctx.beginPath();
-    this.roundRect(ctx, px, py, sw, shh, this.S(8));
+    this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
     ctx.fillStyle = this.healthColor(health);
     ctx.fill();
     ctx.restore();
 
-    // цифра внутри: размер шрифта подстраивается под высоту органа
-    if (sw >= 20 && shh >= 11) {
-      const fs = Math.max(8, Math.min(12, shh * 0.78));
+    if (sw >= 18 && shh >= 10) {
+      const fs = Math.max(8, Math.min(11, shh * 0.7));
       ctx.save();
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.font = `600 ${fs}px system-ui, sans-serif`;

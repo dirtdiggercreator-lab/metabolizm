@@ -1,6 +1,7 @@
 // engine.js — расчёт графа за тик. Потоки между пулами узлов + авто-дыхание (feedback) + затухание гормонов.
 const Engine = {
   tick(state, dt) {
+    if (typeof Stages !== 'undefined') Stages.update(state);
     for (const line of CHAINS) {
       if (!this._conditionsOk(line, state)) continue;
       this._applyLine(line, state, dt);
