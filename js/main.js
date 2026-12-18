@@ -62,6 +62,26 @@ window.addEventListener('DOMContentLoaded', () => {
     }).join('');
   }
 
+
+  // --- кнопки скорости ---
+  const pauseBtn = document.getElementById('speed-pause');
+  const speedBtns = document.querySelectorAll('.speed-btn');
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      const p = Loop.togglePause();
+      pauseBtn.textContent = p ? '▶' : '⏸';
+    });
+  }
+  speedBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = Number(btn.dataset.speed);
+      Loop.setSpeed(v);
+      if (Loop.paused) { Loop.setPaused(false); if (pauseBtn) pauseBtn.textContent = '⏸'; }
+      speedBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
   let n = 0;
   Loop.start(state, (s) => {
     n++;
