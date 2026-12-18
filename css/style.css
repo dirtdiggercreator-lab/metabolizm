@@ -59,7 +59,7 @@ html, body {
 .panel-row { font-size: 13px; color: #b8c2d0; line-height: 1.5; }
 
 #log-overlay {
-  display: none; position: fixed; inset: 0; z-index: 100;
+  display: none; position: fixed; inset: 0; z-index: 300;
   background: rgba(10, 12, 16, 0.97);
   flex-direction: column;
 }

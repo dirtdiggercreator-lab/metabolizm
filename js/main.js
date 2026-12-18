@@ -210,6 +210,11 @@ window.addEventListener('DOMContentLoaded', () => {
     Save.clear();
     location.reload();
   });
+  const deathLogs = document.getElementById('death-logs');
+  if (deathLogs) deathLogs.addEventListener('click', () => {
+    Logger.toggle(true);
+  });
+
   if (deathRecords) deathRecords.addEventListener('click', () => {
     if (deathScreen) deathScreen.style.display = 'none';
     openPanel('records');
