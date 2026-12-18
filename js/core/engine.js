@@ -1,10 +1,11 @@
-// engine.js — расчёт графа за тик. Потоки идут между пулами узлов (органов/крови/мира).
+// engine.js — расчёт графа за тик. Потоки между пулами узлов + авто-дыхание (feedback) + затухание гормонов.
 const Engine = {
   tick(state, dt) {
     for (const line of CHAINS) {
       if (!this._conditionsOk(line, state)) continue;
       this._applyLine(line, state, dt);
     }
+    this._decay(state, dt);
   },
 
   _conditionsOk(line, state) {
@@ -20,7 +21,8 @@ const Engine = {
         }
         case 'helper': {
           const v = pool[c.substance] || 0;
-          if (v < c.min) return false;
+          if (c.min !== undefined && v < c.min) return false;
+          if (c.max !== undefined && v > c.max) return false;
           break;
         }
         case 'storageFull': {
@@ -52,7 +54,22 @@ const Engine = {
     }
     if (available === Infinity && (line.inputs || []).length > 0) available = 0;
 
-    const want = line.baseRate * dt;
+    // авто-регуляция (например, дыхание учащается при низком O2)
+    let rate = line.baseRate;
+    if (line.feedback) {
+      const fb = line.feedback;
+      const pool = state.pools[fb.node] || {};
+      const v = pool[fb.substance] || 0;
+      if (v < fb.low) {
+        const t = Math.min(1, (fb.low - v) / fb.low);
+        rate *= 1 + t * (fb.lowMultiplier - 1);
+      } else if (v > fb.high) {
+        const t = Math.min(1, (v - fb.high) / (100 - fb.high));
+        rate *= 1 - t * (1 - fb.highMultiplier);
+      }
+    }
+
+    const want = rate * dt;
     const flow = Math.min(available, want, line.cap || Infinity);
     if (flow <= 0) return;
 
@@ -63,6 +80,16 @@ const Engine = {
     for (const out of (line.outputs || [])) {
       const cur = toPool[out.substance] || 0;
       toPool[out.substance] = Math.min(100, cur + flow * out.amount * lossFactor);
+    }
+  },
+
+  _decay(state, dt) {
+    const blood = state.pools.blood;
+    if (!blood) return;
+    for (const sid in SUBSTANCES) {
+      const sub = SUBSTANCES[sid];
+      if (!sub.decayRate) continue;
+      blood[sid] = Math.max(0, (blood[sid] || 0) - sub.decayRate * dt);
     }
   }
 };

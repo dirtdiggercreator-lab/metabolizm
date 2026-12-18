@@ -5,7 +5,7 @@
 const CHAINS = [
   // === КИСЛОРОД ===
   { id: 'o2_intake', label: 'O2: мир → лёгкие', from: 'world', to: 'lungs', type: 'intake',
-    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.5, cap: 2.5, loss: 0,
+    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.6, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'oxygen', low: 55, high: 85, lowMultiplier: 1.8, highMultiplier: 0.9 },
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'high' },
 
   { id: 'o2_lungs_blood', label: 'O2: лёгкие → кровь', from: 'lungs', to: 'blood', type: 'transport',
@@ -67,14 +67,14 @@ const CHAINS = [
   // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
   { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
     inputs: [{ substance: 'glucose', amount: 2 }], outputs: [{ substance: 'glycogen', amount: 1 }],
-    baseRate: 0.20, cap: 0.5, loss: 0,
-    conditions: [{ type: 'helper', substance: 'insulin', min: 30, node: 'blood' }, { type: 'storageFull', substance: 'glycogen', max: 80 }],
+    baseRate: 0.10, cap: 0.5, loss: 0,
+    conditions: [{ type: 'helper', substance: 'insulin', min: 50, node: 'blood' }, { type: 'helper', substance: 'glucagon', max: 40, node: 'blood' }, { type: 'storageFull', substance: 'glycogen', max: 80 }],
     defaultPriority: 'normal' },
 
   { id: 'glycogen_break', label: 'Гликоген: разборка в печени', from: 'liver', to: 'liver', type: 'break',
     inputs: [{ substance: 'glycogen', amount: 1 }], outputs: [{ substance: 'glucose', amount: 2 }],
     baseRate: 0.15, cap: 0.4, loss: 0,
-    conditions: [{ type: 'helper', substance: 'glucagon', min: 30, node: 'blood' }], defaultPriority: 'normal' },
+    conditions: [{ type: 'helper', substance: 'glucagon', min: 50, node: 'blood' }, { type: 'helper', substance: 'insulin', max: 40, node: 'blood' }], defaultPriority: 'normal' },
 
   // === ВОДА ===
   { id: 'water_blood_kidneys', label: 'Вода: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
@@ -107,7 +107,7 @@ const CHAINS = [
 // === Минимальные линии потребления/поступления (для проверки движка) ===
 CHAINS.push(
   { id: 'food_glucose', label: 'Глюкоза из мира', from: 'world', to: 'blood', type: 'intake',
-    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 0.75, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 1.0, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'water_intake', label: 'Вода из мира', from: 'world', to: 'blood', type: 'intake',
     inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.30, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'brain_consume', label: 'Мозг: расход O2+глюкоза → CO2', from: 'brain', to: 'brain', type: 'break',

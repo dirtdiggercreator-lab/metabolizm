@@ -14,10 +14,10 @@ window.addEventListener('DOMContentLoaded', () => {
   function renderOverlay(s) {
     const ind = s.indicators;
     indEl.innerHTML =
-      `<div class="ind-row">пульс ${ind.pulse}</div>` +
-      `<div class="ind-row">АД ${ind.pressure}</div>` +
-      `<div class="ind-row">t ${ind.temperature}°</div>` +
-      `<div class="ind-row">SpO₂ ${ind.spo2}%</div>`;
+      `<div class="ind-row"><span class="ind-label">пульс</span><span class="ind-value">${ind.pulse}</span></div>` +
+      `<div class="ind-row"><span class="ind-label">АД</span><span class="ind-value">${ind.pressure}</span></div>` +
+      `<div class="ind-row"><span class="ind-label">t</span><span class="ind-value">${Number(ind.temperature).toFixed(1)}°</span></div>` +
+      `<div class="ind-row"><span class="ind-label">SpO₂</span><span class="ind-value">${ind.spo2}%</span></div>`;
 
     if (!s.signals.length) { sigEl.innerHTML = ''; return; }
     sigEl.innerHTML = s.signals.map(sig => {

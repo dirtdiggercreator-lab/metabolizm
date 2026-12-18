@@ -14,7 +14,7 @@ const SUBSTANCES = {
   sodium:    { id: 'sodium',    label: 'Натрий',               deficit: 30, normMin: 45, normMax: 70, excess: 85,  startValue: 60 },
   potassium: { id: 'potassium', label: 'Калий',                deficit: 35, normMin: 50, normMax: 75, excess: 85,  startValue: 65 },
   trace:     { id: 'trace',     label: 'Прочие микроэлементы', deficit: 30, normMin: 45, normMax: 70, excess: 85,  startValue: 60 },
-  insulin:   { id: 'insulin',   label: 'Инсулин',              deficit: 20, normMin: 40, normMax: 70, excess: 85,  startValue: 55 },
-  glucagon:  { id: 'glucagon',  label: 'Глюкагон',             deficit: 20, normMin: 40, normMax: 70, excess: 85,  startValue: 55 },
-  hormones:  { id: 'hormones',  label: 'Прочие гормоны',       deficit: 30, normMin: 45, normMax: 70, excess: 85,  startValue: 60 }
+  insulin:   { id: 'insulin',   label: 'Инсулин',              deficit: 20, normMin: 40, normMax: 70, excess: 85,  startValue: 55, decayRate: 0.02 },
+  glucagon:  { id: 'glucagon',  label: 'Глюкагон',             deficit: 20, normMin: 40, normMax: 70, excess: 85,  startValue: 30, decayRate: 0.02 },
+  hormones:  { id: 'hormones',  label: 'Прочие гормоны',       deficit: 30, normMin: 45, normMax: 70, excess: 85,  startValue: 60, decayRate: 0.015 }
 };

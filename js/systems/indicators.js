@@ -17,7 +17,7 @@ const Indicators = {
     if (s.waste > 60) temp += 0.8;
     if (s.hormones > 85) temp += 0.5;
 
-    state.indicators.spo2 = Math.round(spo2 * 10) / 10;
+    state.indicators.spo2 = Math.round(spo2);
     state.indicators.temperature = Math.round(temp * 10) / 10;
 
     // Пульс и давление — прореживание по скорости игры

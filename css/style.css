@@ -24,12 +24,8 @@ html, body {
 
 
 
-#indicators {
-  position:absolute; top:8px; right:10px;
-  display:flex; flex-direction:column; align-items:flex-end; gap:1px;
-  font-size:12px; line-height:1.3; color:#b8c2d0; pointer-events:none;
-}
-#indicators .ind-row { white-space:nowrap; }
+
+
 #signals {
   position:absolute; top:8px; left:10px;
   display:flex; flex-direction:column; align-items:flex-start; gap:4px;
@@ -38,4 +34,20 @@ html, body {
 .signal-badge {
   display:inline-block; padding:2px 8px; border-radius:10px;
   font-size:12px; font-weight:600; color:#1a1d23; white-space:nowrap;
+}
+
+#indicators {
+  position:absolute; top:8px; right:10px;
+  display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+  font-size:12px; line-height:1.3; color:#b8c2d0; pointer-events:none;
+}
+#indicators .ind-row {
+  display:flex; align-items:baseline; justify-content:flex-end; gap:8px;
+  white-space:nowrap;
+}
+#indicators .ind-label { color:#8b95a5; text-align:left; }
+#indicators .ind-value {
+  min-width:46px; text-align:right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
