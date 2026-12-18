@@ -2,6 +2,7 @@
 const Records = {
   KEY: 'metabolizm_records',
   MAX: 10,
+  CAUSE_MAP: { brain: 'Отказ мозга', heart: 'Остановка сердца', lungs: 'Отказ лёгких', kidneys: 'Отказ почек' },
 
   list() {
     try {
@@ -18,6 +19,7 @@ const Records = {
       wearTotal: state.wearTotal || 0,
       stage: state.stage,
       stageLabel: (STAGES[state.stage] && STAGES[state.stage].label) || state.stage,
+      deathCause: state.deathCause || null,
       indicators: Object.assign({}, state.indicators),
       date: Date.now()
     };
@@ -35,7 +37,7 @@ const Records = {
   render(state) {
     let html = '';
 
-    if (state) {
+    if (state && !state.dead) {
       const years = State.ageYears(state).toFixed(1);
       const sec = Math.round(state.elapsedSeconds);
       const stageLabel = (STAGES[state.stage] && STAGES[state.stage].label) || state.stage;
@@ -57,11 +59,12 @@ const Records = {
     arr.forEach((r, i) => {
       const years = (r.elapsedSeconds / BALANCE.secondsPerGameYear).toFixed(1);
       const sec = Math.round(r.elapsedSeconds);
+      const causeText = r.deathCause ? ' · ' + (this.CAUSE_MAP[r.deathCause] || r.deathCause) : '';
       html += `<div class="panel-item"><span class="pi-label">#${i + 1} · ${years} г · ${sec} с</span>` +
               `<span class="pi-value">износ ${(r.wearTotal || 0).toFixed(1)}%</span></div>`;
       if (r.indicators) {
         html += `<div style="font-size:11px;color:#8b95a5;margin:-4px 0 8px 10px;">` +
-                `этап: ${r.stageLabel || r.stage} · пульс ${r.indicators.pulse} · АД ${r.indicators.pressure}` +
+                `этап: ${r.stageLabel || r.stage}${causeText} · пульс ${r.indicators.pulse} · АД ${r.indicators.pressure}` +
                 ` · t ${Number(r.indicators.temperature).toFixed(1)}° · SpO₂ ${r.indicators.spo2}%</div>`;
       }
     });

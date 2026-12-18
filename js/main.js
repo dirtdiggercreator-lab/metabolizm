@@ -112,7 +112,7 @@ window.addEventListener('DOMContentLoaded', () => {
              '<div style="color:#8b95a5">Панель желаний в разработке.</div>';
     } else if (kind === 'records') {
       title = 'Рекорды';
-      html = Records.render(started ? state : null);
+      html = Records.render(started && !state.dead ? state : null);
     }
     panelTitle.textContent = title;
     panelContent.innerHTML = html;
@@ -122,7 +122,10 @@ window.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.bottom-icon-btn').forEach(btn => {
     btn.addEventListener('click', () => openPanel(btn.dataset.panel));
   });
-  if (panelClose) panelClose.addEventListener('click', () => { panelOverlay.style.display = 'none'; });
+  if (panelClose) panelClose.addEventListener('click', () => {
+    panelOverlay.style.display = 'none';
+    if (state.dead && deathScreen) deathScreen.style.display = 'flex';
+  });
 
 
   // --- экран смерти ---
@@ -136,6 +139,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (deathShown) return;
     deathShown = true;
     Loop.setPaused(true);
+    if (pauseBtn) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
     Records.add(Records.fromState(s));
     Save.clear();
     if (deathDetails) {
