@@ -11,8 +11,11 @@ const Swipes = {
       if (id) {
         Scheme.selected = id;
         Panels.showOrgan(id, state);
-        Scheme.draw();
+      } else {
+        Scheme.selected = null;
+        if (Panels.hide) Panels.hide();
       }
+      Scheme.draw();
     });
   }
 };

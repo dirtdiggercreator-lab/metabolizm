@@ -27,7 +27,7 @@ const Panels = {
   barRow(key, label, value, score) {
     const s = Math.max(0, Math.min(100, score));
     return `<div class="op-bar-row"><span class="op-bar-label">${label}</span>` +
-      `<div class="op-bar"><div class="op-bar-fill" id="op-fill-${key}" style="width:${s}%;background:${this.barColor(s)}"></div>` +
+      `<div class="op-bar"><div class="op-bar-fill" id="op-fill-${key}" style="width:${s}%;background:${this.barColor(s)};box-shadow:0 0 8px ${this.barColor(s)}"></div>` +
       `<span class="op-bar-text" id="op-text-${key}">${Math.round(value)}</span></div></div>`;
   },
 
@@ -83,7 +83,7 @@ const Panels = {
       const fill = document.getElementById('op-fill-' + key);
       const txt = document.getElementById('op-text-' + key);
       const s = Math.max(0, Math.min(100, score));
-      if (fill) { fill.style.width = s + '%'; fill.style.background = this.barColor(s); }
+      if (fill) { const col = this.barColor(s); fill.style.width = s + '%'; fill.style.background = col; fill.style.boxShadow = '0 0 8px ' + col; }
       if (txt) txt.textContent = text;
     };
 
@@ -104,6 +104,11 @@ const Panels = {
       const score = dir === 'inverse' ? (100 - v) : v;
       setBar(sid, score, Math.round(v));
     }
+  },
+
+  hide() {
+    this.selectedId = null;
+    if (this.el) this.el.style.display = 'none';
   },
 
   isOpen() {

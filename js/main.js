@@ -73,7 +73,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   function bar(label, score, text) {
     return `<div class="ind-bar-row"><span class="ind-bar-label">${label}</span>` +
-           `<div class="ind-bar"><div class="ind-bar-fill" style="width:${score}%;background:${colorOf(score)}"></div>` +
+           `<div class="ind-bar"><div class="ind-bar-fill" style="width:${score}%;background:${colorOf(score)};box-shadow:0 0 10px ${colorOf(score)}"></div>` +
            `<span class="ind-bar-text">${text}</span></div></div>`;
   }
 
