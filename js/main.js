@@ -1,4 +1,4 @@
-// main.js — точка входа с главным меню.
+// main.js — точка входа с главным меню, сохранением и рекордами.
 window.addEventListener('DOMContentLoaded', () => {
   const state = State.create();
   window.__state = state;
@@ -91,7 +91,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // --- нижние кнопки-панели ---
+  // --- панели (Анализы / Энциклопедия / Желания / Рекорды) ---
   const panelOverlay = document.getElementById('panel-overlay');
   const panelTitle = document.getElementById('panel-title');
   const panelContent = document.getElementById('panel-content');
@@ -110,6 +110,9 @@ window.addEventListener('DOMContentLoaded', () => {
       title = 'Желания';
       html = '<div class="panel-section-title">Желания</div>' +
              '<div style="color:#8b95a5">Панель желаний в разработке.</div>';
+    } else if (kind === 'records') {
+      title = 'Рекорды';
+      html = Records.render(started ? state : null);
     }
     panelTitle.textContent = title;
     panelContent.innerHTML = html;
@@ -138,6 +141,7 @@ window.addEventListener('DOMContentLoaded', () => {
       Indicators.compute(s);
       Signals.evaluate(s);
       Logger.checkEvents(s);
+      if (n % 50 === 0) Save.save(s);           // автосейв раз в 5 секунд
       if (n % 10 === 0) Logger.snapshot(s);
       if (n % 3 === 0) {
         Scheme.draw();
@@ -150,6 +154,12 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // автосейв при уходе со страницы
+  window.addEventListener('pagehide', () => { if (started) Save.save(state); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && started) Save.save(state);
+  });
+
   // --- главное меню ---
   const menu = document.getElementById('main-menu');
   const menuNew = document.getElementById('menu-new');
@@ -157,21 +167,29 @@ window.addEventListener('DOMContentLoaded', () => {
   const menuRecords = document.getElementById('menu-records');
   const menuInfo = document.getElementById('menu-info');
 
-  const hasSave = !!localStorage.getItem('metabolizm_save');
-  if (hasSave && menuContinue) menuContinue.disabled = false;
+  function refreshMenu() {
+    if (menuContinue) menuContinue.disabled = !Save.has();
+  }
+  refreshMenu();
 
   if (menuNew) menuNew.addEventListener('click', () => {
+    Save.clear();
     if (menu) menu.style.display = 'none';
     startGame();
   });
 
   if (menuContinue) menuContinue.addEventListener('click', () => {
-    if (!hasSave) { if (menuInfo) menuInfo.textContent = 'Сохранений пока нет'; return; }
+    const loaded = Save.load();
+    if (!loaded) { if (menuInfo) menuInfo.textContent = 'Сохранений пока нет'; return; }
+    Object.assign(state, loaded);
+    state.substances = state.pools.blood;   // восстановить алиас
+    if (!state.indicators) state.indicators = { pulse: 70, pressure: 120, temperature: 36.6, spo2: 98, respiration: 15 };
     if (menu) menu.style.display = 'none';
     startGame();
   });
 
   if (menuRecords) menuRecords.addEventListener('click', () => {
-    if (menuInfo) menuInfo.textContent = 'Рекордов пока нет — сыграй первую партию';
+    if (menu) menu.style.display = 'none';
+    openPanel('records');
   });
 });
