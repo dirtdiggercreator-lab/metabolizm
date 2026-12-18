@@ -9,20 +9,20 @@ const Scheme = {
   selected: null,
 
   shapes: [
-    { id: 'brain',       x: 170, y: 55,  w: 60,  h: 45 },
-    { id: 'thyroid',     x: 176, y: 128, w: 48,  h: 20 },
-    { id: 'lungs',       x: 116, y: 195, w: 74,  h: 100 },
-    { id: 'lungs',       x: 210, y: 195, w: 74,  h: 100 },
-    { id: 'heart',       x: 172, y: 232, w: 56,  h: 60 },
-    { id: 'liver',       x: 104, y: 306, w: 96,  h: 58 },
-    { id: 'stomach',     x: 224, y: 314, w: 72,  h: 56 },
-    { id: 'gallbladder', x: 96,  y: 366, w: 46,  h: 22 },
-    { id: 'pancreas',    x: 158, y: 380, w: 78,  h: 22 },
-    { id: 'adrenals',    x: 110, y: 404, w: 46,  h: 20 },
-    { id: 'adrenals',    x: 244, y: 404, w: 46,  h: 20 },
-    { id: 'kidneys',     x: 112, y: 428, w: 42,  h: 50 },
-    { id: 'kidneys',     x: 246, y: 428, w: 42,  h: 50 },
-    { id: 'intestines',  x: 120, y: 482, w: 160, h: 106 }
+    { id: 'brain',       x: 166.5, y: 52.5,  w: 67,  h: 50 },
+    { id: 'thyroid',     x: 173,   y: 127,   w: 54,  h: 22 },
+    { id: 'lungs',       x: 111.5, y: 189,   w: 83,  h: 112 },
+    { id: 'lungs',       x: 205.5, y: 189,   w: 83,  h: 112 },
+    { id: 'heart',       x: 168.5, y: 228.5, w: 63,  h: 67 },
+    { id: 'liver',       x: 98.5,  y: 302.5, w: 107, h: 65 },
+    { id: 'stomach',     x: 219.5, y: 310.5, w: 81,  h: 63 },
+    { id: 'gallbladder', x: 93,    y: 364.5, w: 52,  h: 25 },
+    { id: 'pancreas',    x: 153.5, y: 378.5, w: 87,  h: 25 },
+    { id: 'adrenals',    x: 107,   y: 403,   w: 52,  h: 22 },
+    { id: 'adrenals',    x: 241,   y: 403,   w: 52,  h: 22 },
+    { id: 'kidneys',     x: 109.5, y: 425,   w: 47,  h: 56 },
+    { id: 'kidneys',     x: 243.5, y: 425,   w: 47,  h: 56 },
+    { id: 'intestines',  x: 110.5, y: 475.5, w: 179, h: 119 }
   ],
 
   bodyPts: [
@@ -87,8 +87,8 @@ const Scheme = {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width, h = rect.height;
-    const rightPanel = 132;
-    const padX = 6;
+    const rightPanel = 80;
+    const padX = 2;
     const availW = Math.max(80, w - rightPanel - padX * 2);
     const availH = Math.max(80, h - 16);
 
@@ -160,32 +160,7 @@ const Scheme = {
     sc.height = this.canvas.height;
     const c = sc.getContext('2d');
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const w = this.cssW, h = this.cssH;
 
-    // фон
-    const g = c.createRadialGradient(w * 0.45, h * 0.4, 10, w * 0.5, h * 0.55, Math.max(w, h) * 0.8);
-    g.addColorStop(0, '#0e2238');
-    g.addColorStop(0.5, '#081524');
-    g.addColorStop(1, '#02050a');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-
-    // «клетки» на фоне (боке)
-    const cells = [
-      [40, 600, 72, 0.10], [350, 520, 82, 0.10], [70, 220, 44, 0.08],
-      [330, 180, 50, 0.08], [200, 662, 62, 0.07], [382, 650, 52, 0.09], [20, 420, 40, 0.07]
-    ];
-    for (const [cx, cy, r, a] of cells) {
-      const [px, py] = this.L(cx, cy);
-      const rg = c.createRadialGradient(px, py, this.S(r * 0.12), px, py, this.S(r));
-      rg.addColorStop(0, `rgba(200,40,50,${a * 1.7})`);
-      rg.addColorStop(0.6, `rgba(150,20,30,${a})`);
-      rg.addColorStop(1, 'rgba(120,10,20,0)');
-      c.fillStyle = rg;
-      c.beginPath(); c.arc(px, py, this.S(r), 0, Math.PI * 2); c.fill();
-    }
-
-    // тело
     c.save();
     this.bodyPath(c);
     const top = this.L(200, 40), bot = this.L(200, 700);
@@ -202,7 +177,6 @@ const Scheme = {
     c.stroke();
     c.restore();
 
-    // голова
     c.save();
     const [hx, hy] = this.L(200, 78);
     c.beginPath();
@@ -219,17 +193,14 @@ const Scheme = {
     c.stroke();
     c.restore();
 
-    // сосуды
     c.save();
     c.lineCap = 'round';
     c.lineJoin = 'round';
-
     c.strokeStyle = 'rgba(70,150,255,0.55)';
     c.shadowColor = 'rgba(40,130,255,0.9)';
     c.shadowBlur = this.S(8);
     c.lineWidth = this.S(1.6);
     for (const p of this.veinPaths) this.smoothOpen(c, p);
-
     c.strokeStyle = 'rgba(255,175,70,0.88)';
     c.shadowColor = 'rgba(255,150,40,0.95)';
     c.lineWidth = this.S(1.9);
@@ -239,6 +210,61 @@ const Scheme = {
     this.staticCanvas = sc;
   },
 
+  drawBackground(ctx, state) {
+    const w = this.cssW, h = this.cssH;
+    if (!w || !h) return;
+
+    let sum = 0, cnt = 0, critical = 0;
+    for (const id in state.organs) {
+      if (id === 'blood') continue;
+      const st = state.organs[id];
+      if (!st) continue;
+      sum += st.health; cnt++;
+      if (st.health < 40) critical++;
+    }
+    const avg = cnt ? sum / cnt : 100;
+    let t = Math.pow(1 - Math.max(0, Math.min(100, avg)) / 100, 1.4);
+    t = Math.min(1, t + Math.min(0.25, critical * 0.08));
+
+    const lerp = (a, b) => Math.round(a + (b - a) * t);
+    const cCenter = `rgb(${lerp(14, 70)}, ${lerp(38, 14)}, ${lerp(68, 18)})`;
+    const cMid    = `rgb(${lerp(8, 40)}, ${lerp(22, 8)}, ${lerp(40, 10)})`;
+    const cEdge   = `rgb(${lerp(2, 8)}, ${lerp(6, 2)}, ${lerp(12, 4)})`;
+
+    const pulse = 1 + 0.03 * Math.sin(performance.now() / 700);
+    const g = ctx.createRadialGradient(w * 0.42, h * 0.4, 8, w * 0.5, h * 0.55, Math.max(w, h) * 0.85 * pulse);
+    g.addColorStop(0, cCenter);
+    g.addColorStop(0.55, cMid);
+    g.addColorStop(1, cEdge);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    const cells = [
+      { x: 36,  y: 604, r: 74, a: 0.10, ph: 0.0, sp: 0.7 },
+      { x: 354, y: 512, r: 82, a: 0.10, ph: 1.7, sp: 0.55 },
+      { x: 66,  y: 218, r: 46, a: 0.08, ph: 3.1, sp: 0.8 },
+      { x: 334, y: 172, r: 52, a: 0.08, ph: 4.4, sp: 0.6 },
+      { x: 200, y: 664, r: 64, a: 0.07, ph: 2.2, sp: 0.65 },
+      { x: 380, y: 648, r: 54, a: 0.09, ph: 5.0, sp: 0.75 },
+      { x: 20,  y: 420, r: 42, a: 0.07, ph: 1.1, sp: 0.5 },
+      { x: 336, y: 400, r: 38, a: 0.07, ph: 3.6, sp: 0.85 }
+    ];
+    const now = performance.now() / 1000;
+    for (const cl of cells) {
+      const [px, py] = this.L(cl.x, cl.y);
+      const rr = this.S(cl.r) * (1 + 0.06 * Math.sin(now * cl.sp + cl.ph));
+      const alpha = cl.a * (1 - t * 0.35);
+      const rg = ctx.createRadialGradient(px, py, rr * 0.1, px, py, rr);
+      rg.addColorStop(0, `rgba(200,40,50,${alpha * 1.7})`);
+      rg.addColorStop(0.55, `rgba(150,22,30,${alpha})`);
+      rg.addColorStop(1, 'rgba(120,10,20,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(px, py, rr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+
   // ---------- кадр ----------
   draw() {
     if (!this.ctx || !this.state) return;
@@ -246,6 +272,7 @@ const Scheme = {
     const s = this.state;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.cssW, this.cssH);
+    this.drawBackground(ctx, s);
     if (this.staticCanvas) ctx.drawImage(this.staticCanvas, 0, 0, this.cssW, this.cssH);
 
     this.drawConnections(ctx, s);
