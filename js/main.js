@@ -10,13 +10,11 @@ window.addEventListener('DOMContentLoaded', () => {
   Logger.init();
 
   const indEl = document.getElementById('indicators');
-  const lifeEl = document.getElementById('life-info');
   const sigEl = document.getElementById('signals');
+  const lifeEl = document.getElementById('life-info');
 
-  // оценка "хорошести" 0..100 для индикатора
   function scoreOf(value, bad, good) {
-    const v = Number(value);
-    const t = (v - bad) / (good - bad);
+    const t = (Number(value) - bad) / (good - bad);
     return Math.max(0, Math.min(100, t * 100));
   }
   function scoreOfDeviation(value, center, badDelta) {
@@ -25,7 +23,6 @@ window.addEventListener('DOMContentLoaded', () => {
     return Math.max(0, Math.min(100, t * 100));
   }
   function colorOf(score) {
-    // 0 -> красный (hue 0), 60 -> жёлтый, 100 -> зелёный (hue 120)
     const hue = Math.round(score * 1.2);
     return `hsl(${hue}, 70%, 55%)`;
   }
@@ -42,7 +39,6 @@ window.addEventListener('DOMContentLoaded', () => {
       `<div class="life-row">возраст: ${State.ageYears(s).toFixed(1)} г</div>` +
       `<div class="life-row">этап: ${stageLabel}</div>`;
 
-    // оценки: 100 = хорошо, 0 = плохо
     const pulseScore = scoreOfDeviation(ind.pulse, 70, 60);
     const pressureScore = scoreOfDeviation(ind.pressure, 115, 55);
     const tempScore = scoreOfDeviation(ind.temperature, 36.6, 2.5);

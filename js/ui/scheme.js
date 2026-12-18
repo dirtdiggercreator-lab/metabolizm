@@ -1,4 +1,4 @@
-// scheme.js — рендер схемы организма на Canvas.
+// scheme.js — рендер схемы организма на Canvas (человеческий силуэт + органы).
 const Scheme = {
   canvas: null, ctx: null,
   logicalW: 400, logicalH: 700,
@@ -6,7 +6,6 @@ const Scheme = {
   state: null,
   selected: null,
 
-  // прямоугольники органов в логических координатах
   shapes: [
     { id: 'brain',       x: 170, y: 55,  w: 60,  h: 45 },
     { id: 'thyroid',     x: 187, y: 145, w: 26,  h: 16 },
@@ -40,9 +39,15 @@ const Scheme = {
     this.canvas.height = rect.height * dpr;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
-    this.scale = Math.min(w / this.logicalW, h / this.logicalH);
-    this.offsetX = (w - this.logicalW * this.scale) / 2;
-    this.offsetY = (h - this.logicalH * this.scale) / 2;
+
+    const rightPanel = 125;   // место под индикаторы справа
+    const padX = 6;
+    const availW = Math.max(80, w - rightPanel - padX * 2);
+    const availH = Math.max(80, h - 20);
+
+    this.scale = Math.min(availW / this.logicalW, availH / this.logicalH);
+    this.offsetX = padX + (availW - this.logicalW * this.scale) / 2;
+    this.offsetY = 10 + (availH - this.logicalH * this.scale) / 2;
   },
 
   L(x, y) { return [this.offsetX + x * this.scale, this.offsetY + y * this.scale]; },
@@ -78,29 +83,59 @@ const Scheme = {
     }
   },
 
-  drawBody(ctx) {
-    const [hx, hy] = this.L(200, 80);
+  _poly(ctx, pts) {
     ctx.beginPath();
-    ctx.arc(hx, hy, this.S(55), 0, Math.PI * 2);
-    ctx.fillStyle = '#2a2f3a'; ctx.fill();
-    ctx.strokeStyle = '#3d4452'; ctx.lineWidth = this.S(2); ctx.stroke();
+    const first = this.L(pts[0][0], pts[0][1]);
+    ctx.moveTo(first[0], first[1]);
+    for (let i = 1; i < pts.length; i++) {
+      const p = this.L(pts[i][0], pts[i][1]);
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+  },
 
-    const [tx, ty] = this.L(80, 150);
-    ctx.beginPath();
-    this.roundRect(ctx, tx, ty, this.S(240), this.S(520), this.S(40));
-    ctx.fillStyle = '#2a2f3a'; ctx.fill();
-    ctx.strokeStyle = '#3d4452'; ctx.stroke();
+  drawBody(ctx) {
+    const fill = '#2a2f3a', stroke = '#3d4452';
+    ctx.save();
+    ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = this.S(2);
+
+    // голова
+    const [hx, hy] = this.L(200, 78);
+    ctx.beginPath(); ctx.arc(hx, hy, this.S(52), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // шея
+    this._poly(ctx, [[184,122],[216,122],[216,154],[184,154]]); ctx.fill(); ctx.stroke();
+    // торс
+    this._poly(ctx, [[120,150],[280,150],[305,200],[310,600],[90,600],[95,200]]); ctx.fill(); ctx.stroke();
+    // левая рука
+    this._poly(ctx, [[118,165],[70,195],[55,440],[85,445],[100,230]]); ctx.fill(); ctx.stroke();
+    // правая рука
+    this._poly(ctx, [[282,165],[330,195],[345,440],[315,445],[300,230]]); ctx.fill(); ctx.stroke();
+    // левая нога
+    this._poly(ctx, [[100,600],[100,690],[165,690],[185,600]]); ctx.fill(); ctx.stroke();
+    // правая нога
+    this._poly(ctx, [[300,600],[300,690],[235,690],[215,600]]); ctx.fill(); ctx.stroke();
+
+    ctx.restore();
   },
 
   drawFatOverlay(ctx, overload) {
     if (overload <= 0) return;
-    const alpha = Math.min(0.35, overload / 200);
-    const [tx, ty] = this.L(70, 140);
+    const alpha = Math.min(0.3, overload / 200);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    this.roundRect(ctx, tx, ty, this.S(260), this.S(540), this.S(50));
-    ctx.fillStyle = '#e6c07a'; ctx.fill();
+    ctx.fillStyle = '#e6c07a';
+    ctx.translate(this.offsetX + this.S(200), this.offsetY + this.S(350));
+    ctx.scale(1.04, 1.04);
+    ctx.translate(-(this.offsetX + this.S(200)), -(this.offsetY + this.S(350)));
+
+    const [hx, hy] = this.L(200, 78);
+    ctx.beginPath(); ctx.arc(hx, hy, this.S(52), 0, Math.PI * 2); ctx.fill();
+    this._poly(ctx, [[120,150],[280,150],[305,200],[310,600],[90,600],[95,200]]); ctx.fill();
+    this._poly(ctx, [[118,165],[70,195],[55,440],[85,445],[100,230]]); ctx.fill();
+    this._poly(ctx, [[282,165],[330,195],[345,440],[315,445],[300,230]]); ctx.fill();
+    this._poly(ctx, [[100,600],[100,690],[165,690],[185,600]]); ctx.fill();
+    this._poly(ctx, [[300,600],[300,690],[235,690],[215,600]]); ctx.fill();
     ctx.restore();
   },
 
@@ -111,27 +146,26 @@ const Scheme = {
     ctx.save();
     ctx.globalAlpha = 0.88;
     ctx.beginPath();
-    this.roundRect(ctx, px, py, sw, shh, this.S(10));
+    this.roundRect(ctx, px, py, sw, shh, this.S(8));
     ctx.fillStyle = this.healthColor(health);
     ctx.fill();
     ctx.restore();
 
-    // число здоровья, если орган достаточно большой
-    if (sh.w >= 28 && sh.h >= 18) {
+    // число здоровья, если на экране орган достаточно крупный
+    if (sw >= 26 && shh >= 16) {
       ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.font = `${this.S(13)}px system-ui, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = `600 11px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(Math.round(health), px + sw / 2, py + shh / 2);
       ctx.restore();
     }
 
-    // подсветка выбранного
     if (selected) {
       ctx.save();
       ctx.beginPath();
-      this.roundRect(ctx, px - this.S(3), py - this.S(3), sw + this.S(6), shh + this.S(6), this.S(12));
+      this.roundRect(ctx, px - this.S(3), py - this.S(3), sw + this.S(6), shh + this.S(6), this.S(10));
       ctx.strokeStyle = '#ffe08a';
       ctx.lineWidth = this.S(3);
       ctx.stroke();
