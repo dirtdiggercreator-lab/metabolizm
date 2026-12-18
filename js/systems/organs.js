@@ -1,4 +1,4 @@
-// organs.js — логика органов: износ, здоровье (урон/восстановление), смерть.
+// organs.js — логика органов: износ, урон, смерть, восстановление.
 const Organs = {
   updateWear(state, dt) {
     for (const id in state.organs) {
@@ -29,12 +29,12 @@ const Organs = {
     return state.wearTotal;
   },
 
-  updateHealth(state, dt) {
+  // 1) только урон
+  applyDamage(state, dt) {
     const blood = state.pools.blood || {};
     const bloodO2 = blood.oxygen || 0;
     const bloodGlucose = blood.glucose || 0;
 
-    // системный урон: если в крови дефицит O2 или глюкозы — страдают все органы
     let systemicDamage = 0;
     if (bloodO2 < SUBSTANCES.oxygen.deficit) {
       const depth = (SUBSTANCES.oxygen.deficit - bloodO2) / SUBSTANCES.oxygen.deficit;
@@ -52,27 +52,18 @@ const Organs = {
       if (!o || !st) continue;
 
       let dmgRate = systemicDamage;
-
-      // старение: чем больше износ — тем больше урона
-      if (st.wear > 3) {
-        dmgRate += (st.wear - 3) * 0.02;
-      }
-      // воспаление
+      if (st.wear > 3) dmgRate += (st.wear - 3) * 0.02;
       if (st.status === 'inflamed') dmgRate += 0.3;
-      // хроническое состояние
       if (st.chronic) dmgRate += 0.1;
-      // мозг особенно чувствителен
       if (id === 'brain' && dmgRate > 0) dmgRate *= 1.5;
 
       if (dmgRate > 0) {
         st.health = Math.max(0, st.health - dmgRate * dt);
-      } else if (st.health < 100 && st.status === 'normal') {
-        const repair = o.baseRepairRate || 0.02;
-        st.health = Math.min(100, st.health + repair * dt);
       }
     }
   },
 
+  // 2) смерть и резерв
   checkDeath(state, dt) {
     if (state.dead) return;
 
@@ -81,14 +72,14 @@ const Organs = {
     const lungs = state.organs.lungs;
     const kidneys = state.organs.kidneys;
 
-    // Мозг — мгновенная смерть
+    // мозг — мгновенная смерть
     if (brain.health <= 0) {
       state.dead = true;
       state.deathCause = 'brain';
       return;
     }
 
-    // Сердце — резервное окно
+    // сердце — резервное окно
     if (heart.health <= 0) {
       if (heart.reserve <= 0) {
         state.dead = true;
@@ -100,7 +91,7 @@ const Organs = {
       heart.reserve = Math.min(ORGANS.heart.reserveMax, heart.reserve + BALANCE.reserveRestorePerSec * dt);
     }
 
-    // Лёгкие — резервное окно
+    // лёгкие — резервное окно
     if (lungs.health <= 0) {
       if (lungs.reserve <= 0) {
         state.dead = true;
@@ -112,9 +103,23 @@ const Organs = {
       lungs.reserve = Math.min(ORGANS.lungs.reserveMax, lungs.reserve + BALANCE.reserveRestorePerSec * dt);
     }
 
-    // Почки — не смерть, а хроническое состояние
+    // почки — хроническое состояние, не смерть
     if (kidneys.health <= 0 && !kidneys.chronic) {
       kidneys.chronic = 'chronic_weak_kidneys';
+    }
+  },
+
+  // 3) восстановление — только если орган жив (health > 0)
+  applyRepair(state, dt) {
+    for (const id in state.organs) {
+      if (id === 'blood') continue;
+      const o = ORGANS[id];
+      const st = state.organs[id];
+      if (!o || !st) continue;
+      if (st.health > 0 && st.health < 100 && st.status === 'normal') {
+        const repair = o.baseRepairRate || 0.02;
+        st.health = Math.min(100, st.health + repair * dt);
+      }
     }
   }
 };

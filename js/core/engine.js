@@ -10,8 +10,9 @@ const Engine = {
     if (typeof Organs !== 'undefined') {
       Organs.updateWear(state, dt);
       Organs.computeWearTotal(state);
-      Organs.updateHealth(state, dt);
+      Organs.applyDamage(state, dt);
       Organs.checkDeath(state, dt);
+      Organs.applyRepair(state, dt);
     }
   },
 
