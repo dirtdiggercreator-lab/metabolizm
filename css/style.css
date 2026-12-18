@@ -235,3 +235,22 @@ html, body {
   width:100%; height:86px; display:block; margin-top:4px;
   background:rgba(20,22,28,0.6); border-radius:6px;
 }
+
+#main-menu {
+  position: fixed; inset: 0; z-index: 200;
+  background: #14161c;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+}
+.menu-title { font-size: 34px; font-weight: 800; color: #e6e6e6; letter-spacing: 3px; }
+.menu-subtitle { font-size: 13px; color: #8b95a5; letter-spacing: 1.5px; margin-top: -10px; }
+.menu-buttons { display: flex; flex-direction: column; gap: 12px; width: 220px; margin-top: 20px; }
+.menu-btn {
+  background: #3d4452; color: #cfd8e3; border: none; border-radius: 12px;
+  height: 52px; font-size: 16px; font-weight: 600;
+  transition: transform 0.06s ease, background 0.12s ease;
+}
+.menu-btn:active { transform: scale(0.96); }
+.menu-btn:disabled { opacity: 0.35; }
+.menu-btn.primary { background: #4caf7d; color: #0e1a12; }
+#menu-info { min-height: 20px; font-size: 13px; color: #8b95a5; text-align: center; padding: 0 24px; }

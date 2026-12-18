@@ -1,4 +1,4 @@
-// main.js — точка входа.
+// main.js — точка входа с главным меню.
 window.addEventListener('DOMContentLoaded', () => {
   const state = State.create();
   window.__state = state;
@@ -62,28 +62,36 @@ window.addEventListener('DOMContentLoaded', () => {
     }).join('');
   }
 
-
   // --- кнопки скорости ---
   const pauseBtn = document.getElementById('speed-pause');
   const speedBtns = document.querySelectorAll('.speed-btn');
+
+  function clearPause() {
+    if (Loop.paused) {
+      Loop.setPaused(false);
+      if (pauseBtn) { pauseBtn.classList.remove('active'); pauseBtn.textContent = '⏸'; }
+    }
+  }
+
   if (pauseBtn) {
     pauseBtn.addEventListener('click', () => {
       const p = Loop.togglePause();
-      pauseBtn.textContent = p ? '▶' : '⏸';
+      if (p) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
+      else { pauseBtn.classList.remove('active'); pauseBtn.textContent = '⏸'; }
     });
   }
+
   speedBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const v = Number(btn.dataset.speed);
       Loop.setSpeed(v);
-      if (Loop.paused) { Loop.setPaused(false); if (pauseBtn) pauseBtn.textContent = '⏸'; }
+      clearPause();
       speedBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     });
   });
 
-
-  // --- нижние кнопки ---
+  // --- нижние кнопки-панели ---
   const panelOverlay = document.getElementById('panel-overlay');
   const panelTitle = document.getElementById('panel-title');
   const panelContent = document.getElementById('panel-content');
@@ -101,7 +109,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } else if (kind === 'wishes') {
       title = 'Желания';
       html = '<div class="panel-section-title">Желания</div>' +
-             '<div style="color:#8b95a5">Панель желаний в разработке: скоро здесь можно будет заказать еду, воду, сон и т.д.</div>';
+             '<div style="color:#8b95a5">Панель желаний в разработке.</div>';
     }
     panelTitle.textContent = title;
     panelContent.innerHTML = html;
@@ -113,20 +121,57 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   if (panelClose) panelClose.addEventListener('click', () => { panelOverlay.style.display = 'none'; });
 
+  // --- игровой цикл ---
   let n = 0;
-  Loop.start(state, (s) => {
-    n++;
-    Indicators.compute(s);
-    Signals.evaluate(s);
-    Logger.checkEvents(s);
-    if (n % 10 === 0) Logger.snapshot(s);
-    if (n % 3 === 0) {
-      Scheme.draw();
-      renderOverlay(s);
-      if (Panels.selectedId && Panels.isOpen() && Panels.miniCanvas) {
-        const st = s.organs[Panels.selectedId];
-        if (st) Scheme.drawMiniOrgan(Panels.miniCanvas, Panels.selectedId, st.health);
+  let started = false;
+
+  function startGame() {
+    if (started) return;
+    started = true;
+    Indicators.compute(state);
+    Signals.evaluate(state);
+    Scheme.draw();
+    renderOverlay(state);
+
+    Loop.start(state, (s) => {
+      n++;
+      Indicators.compute(s);
+      Signals.evaluate(s);
+      Logger.checkEvents(s);
+      if (n % 10 === 0) Logger.snapshot(s);
+      if (n % 3 === 0) {
+        Scheme.draw();
+        renderOverlay(s);
+        if (Panels.selectedId && Panels.isOpen() && Panels.miniCanvas) {
+          const st = s.organs[Panels.selectedId];
+          if (st) Scheme.drawMiniOrgan(Panels.miniCanvas, Panels.selectedId, st.health);
+        }
       }
-    }
+    });
+  }
+
+  // --- главное меню ---
+  const menu = document.getElementById('main-menu');
+  const menuNew = document.getElementById('menu-new');
+  const menuContinue = document.getElementById('menu-continue');
+  const menuRecords = document.getElementById('menu-records');
+  const menuInfo = document.getElementById('menu-info');
+
+  const hasSave = !!localStorage.getItem('metabolizm_save');
+  if (hasSave && menuContinue) menuContinue.disabled = false;
+
+  if (menuNew) menuNew.addEventListener('click', () => {
+    if (menu) menu.style.display = 'none';
+    startGame();
+  });
+
+  if (menuContinue) menuContinue.addEventListener('click', () => {
+    if (!hasSave) { if (menuInfo) menuInfo.textContent = 'Сохранений пока нет'; return; }
+    if (menu) menu.style.display = 'none';
+    startGame();
+  });
+
+  if (menuRecords) menuRecords.addEventListener('click', () => {
+    if (menuInfo) menuInfo.textContent = 'Рекордов пока нет — сыграй первую партию';
   });
 });

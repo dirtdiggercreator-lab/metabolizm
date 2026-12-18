@@ -1,12 +1,19 @@
-// panels.js — панель выбранного органа (справа): хеллбары + мини-схема.
+// panels.js — панель выбранного органа: хеллбары + мини-схема.
 const Panels = {
   el: null,
   miniCanvas: null,
   selectedId: null,
 
-  init() {
-    this.el = document.getElementById('organ-panel');
+  // direct: 100 = зелёный (больше — лучше); inverse: 0 = зелёный (меньше — лучше)
+  substanceDirection: {
+    oxygen: 'direct', glucose: 'direct', amino: 'direct', lipids: 'direct',
+    glycogen: 'direct', water: 'direct', iron: 'direct', calcium: 'direct',
+    sodium: 'direct', potassium: 'direct', trace: 'direct',
+    insulin: 'direct', glucagon: 'direct', hormones: 'direct',
+    co2: 'inverse', waste: 'inverse'
   },
+
+  init() { this.el = document.getElementById('organ-panel'); },
 
   shortLabel(id) {
     const map = {
@@ -16,24 +23,17 @@ const Panels = {
     return map[id] || (SUBSTANCES[id] ? SUBSTANCES[id].label : id);
   },
 
-  statusScore(id, value) {
-    const sub = SUBSTANCES[id];
-    if (!sub) return 100;
-    if (value < sub.deficit || value > sub.excess) return 0;
-    if (value < sub.normMin || value > sub.normMax) return 50;
-    return 100;
-  },
-
   barColor(score) {
-    const hue = Math.round(score * 1.2);
+    const s = Math.max(0, Math.min(100, score));
+    const hue = Math.round(s * 1.2);
     return `hsl(${hue}, 70%, 55%)`;
   },
 
-  makeBar(label, value, max, color) {
-    const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  bar(label, text, score) {
+    const s = Math.max(0, Math.min(100, score));
     return `<div class="op-bar-row"><span class="op-bar-label">${label}</span>` +
-      `<div class="op-bar"><div class="op-bar-fill" style="width:${pct}%;background:${color}"></div>` +
-      `<span class="op-bar-text">${Math.round(value)}</span></div></div>`;
+      `<div class="op-bar"><div class="op-bar-fill" style="width:${s}%;background:${this.barColor(s)}"></div>` +
+      `<span class="op-bar-text">${text}</span></div></div>`;
   },
 
   showOrgan(id, state) {
@@ -42,19 +42,12 @@ const Panels = {
     if (!o || !st || !this.el) return;
     this.selectedId = id;
 
-    const health = st.health;
-    const wear = st.wear;
-    const reserveMax = o.reserveMax || 0;
-    const reserve = st.reserve;
-
-    const healthScore = Math.max(0, Math.min(100, health));
-    const wearScore = Math.max(0, Math.min(100, 100 - wear * 2));
-    const reserveScore = reserveMax > 0 ? Math.min(100, (reserve / reserveMax) * 100) : 100;
-
     let html = `<div class="organ-title">${o.label}</div>`;
-    html += this.makeBar('здор.', health, 100, this.barColor(healthScore));
-    html += this.makeBar('износ', wear, 100, this.barColor(wearScore));
-    html += this.makeBar('резерв', reserve, reserveMax > 0 ? reserveMax : 100, this.barColor(reserveScore));
+    html += this.bar('здор.', Math.round(st.health), st.health);              // direct
+    html += this.bar('износ', Math.round(st.wear), 100 - st.wear);            // inverse
+    const reserveMax = o.reserveMax || 100;
+    const reserveScore = reserveMax > 0 ? (st.reserve / reserveMax) * 100 : 100;
+    html += this.bar('резерв', Math.round(st.reserve), reserveScore);         // direct
 
     const pool = state.pools[id] || {};
     const ids = ['oxygen', 'glucose', 'co2', 'water', 'amino', 'lipids'];
@@ -64,8 +57,9 @@ const Panels = {
       const sub = SUBSTANCES[sid];
       if (!sub) continue;
       const v = pool[sid] || 0;
-      const score = this.statusScore(sid, v);
-      html += this.makeBar(this.shortLabel(sid), v, 100, this.barColor(score));
+      const dir = this.substanceDirection[sid] || 'direct';
+      const score = dir === 'inverse' ? (100 - v) : v;
+      html += this.bar(this.shortLabel(sid), Math.round(v), score);
     }
 
     html += `<canvas id="organ-mini"></canvas>`;
