@@ -5,12 +5,12 @@
 const CHAINS = [
   // === КИСЛОРОД ===
   { id: 'o2_intake', label: 'O2: мир → лёгкие', from: 'world', to: 'lungs', type: 'intake',
-    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.6, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'oxygen', low: 55, high: 85, lowMultiplier: 1.8, highMultiplier: 0.9 , span: 15},
+    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.6, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'oxygen', low: 75, high: 85, lowMultiplier: 1.8, highMultiplier: 0.9, span: 15 },
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'high' },
 
   { id: 'o2_lungs_blood', label: 'O2: лёгкие → кровь', from: 'lungs', to: 'blood', type: 'transport',
     inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'oxygen', amount: 1 }],
-    baseRate: 1.2, cap: 2.0, loss: 0,
+    baseRate: 1.35, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'oxygen', low: 75, high: 85, lowMultiplier: 1.8, highMultiplier: 0.9, span: 15 },
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'high' },
 
   { id: 'o2_blood_brain', label: 'O2: кровь → мозг', from: 'blood', to: 'brain', type: 'transport',
@@ -44,7 +44,7 @@ const CHAINS = [
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 1.20, cap: 2.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 1.35, cap: 2.5, loss: 0, conditions: [], defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.5, cap: 2.5, loss: 0,
@@ -82,16 +82,16 @@ const CHAINS = [
     baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
 
   { id: 'water_out', label: 'Вода: почки → мир (моча)', from: 'kidneys', to: 'world', type: 'transport',
-    inputs: [{ substance: 'water', amount: 1 }], outputs: [], baseRate: 0.20, cap: 0.6, loss: 0,
+    inputs: [{ substance: 'water', amount: 1 }], outputs: [], baseRate: 0.25, cap: 0.6, loss: 0,
     conditions: [{ type: 'access', organ: 'kidneys', min: 'normal' }], defaultPriority: 'normal' },
 
   // === ПРОДУКТЫ РАСПАДА ===
   { id: 'waste_blood_kidneys', label: 'Отходы: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
     inputs: [{ substance: 'waste', amount: 1 }], outputs: [{ substance: 'waste', amount: 1 }],
-    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.06, cap: 0.2, loss: 0, conditions: [], defaultPriority: 'normal' },
 
   { id: 'waste_out', label: 'Отходы: почки → мир (моча)', from: 'kidneys', to: 'world', type: 'transport',
-    inputs: [{ substance: 'waste', amount: 1 }], outputs: [], baseRate: 0.25, cap: 0.8, loss: 0,
+    inputs: [{ substance: 'waste', amount: 1 }], outputs: [], baseRate: 0.06, cap: 0.2, loss: 0,
     conditions: [{ type: 'access', organ: 'kidneys', min: 'normal' }], defaultPriority: 'normal' },
 
   // === ГОРМОНЫ (поджелудочная) ===
@@ -107,9 +107,9 @@ const CHAINS = [
 // === Минимальные линии потребления/поступления (для проверки движка) ===
 CHAINS.push(
   { id: 'food_glucose', label: 'Глюкоза из мира', from: 'world', to: 'blood', type: 'intake',
-    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 1.0, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 0.85, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'water_intake', label: 'Вода из мира', from: 'world', to: 'blood', type: 'intake',
-    inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.30, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'brain_consume', label: 'Мозг: расход O2+глюкоза → CO2', from: 'brain', to: 'brain', type: 'break',
     inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 1 }],
     outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.35, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },
