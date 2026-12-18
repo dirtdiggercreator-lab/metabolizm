@@ -19,8 +19,16 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function syncPauseBtn() {
     if (!pauseBtn) return;
-    if (Loop.paused) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
-    else { pauseBtn.classList.remove('active'); pauseBtn.textContent = '⏸'; }
+    pauseBtn.classList.toggle('paused', Loop.paused);
+    pauseBtn.classList.toggle('active', !Loop.paused && Loop.speed === 1);
+    pauseBtn.textContent = Loop.paused ? '▶' : '⏸';
+  }
+
+  function syncSpeedBtns() {
+    const b2 = document.querySelector('.speed-btn[data-speed="2"]');
+    const b4 = document.querySelector('.speed-btn[data-speed="4"]');
+    if (b2) b2.classList.toggle('active', !Loop.paused && Loop.speed === 2);
+    if (b4) b4.classList.toggle('active', !Loop.paused && Loop.speed === 4);
   }
 
   function isAnyOverlayOpen() {
@@ -99,34 +107,33 @@ window.addEventListener('DOMContentLoaded', () => {
     }).join('');
   }
 
-  // --- кнопки скорости ---
+  // --- кнопки скорости: [⏸/▶ play/pause = 1x] [▶▶ 2x] [▶▶▶▶ 4x] ---
   const pauseBtn = document.getElementById('speed-pause');
-  const speedBtns = document.querySelectorAll('.speed-btn');
+  const speed2Btn = document.querySelector('.speed-btn[data-speed="2"]');
+  const speed4Btn = document.querySelector('.speed-btn[data-speed="4"]');
 
-  function clearPause() {
-    if (Loop.paused) {
-      Loop.setPaused(false);
-      if (pauseBtn) { pauseBtn.classList.remove('active'); pauseBtn.textContent = '⏸'; }
-    }
+  function setSpeedAndPlay(v) {
+    Loop.setSpeed(v);
+    Loop.setPaused(false);
+    syncPauseBtn();
+    syncSpeedBtns();
   }
 
   if (pauseBtn) {
     pauseBtn.addEventListener('click', () => {
-      const p = Loop.togglePause();
-      if (p) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
-      else { pauseBtn.classList.remove('active'); pauseBtn.textContent = '⏸'; }
+      if (Loop.paused) {
+        Loop.setSpeed(1);
+        Loop.setPaused(false);
+      } else {
+        Loop.setPaused(true);
+      }
+      syncPauseBtn();
+      syncSpeedBtns();
     });
   }
 
-  speedBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const v = Number(btn.dataset.speed);
-      Loop.setSpeed(v);
-      clearPause();
-      speedBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    });
-  });
+  if (speed2Btn) speed2Btn.addEventListener('click', () => setSpeedAndPlay(2));
+  if (speed4Btn) speed4Btn.addEventListener('click', () => setSpeedAndPlay(4));
 
   // --- панели (Анализы / Энциклопедия / Желания / Рекорды) ---
   const panelOverlay = document.getElementById('panel-overlay');
@@ -178,7 +185,8 @@ window.addEventListener('DOMContentLoaded', () => {
     if (deathShown) return;
     deathShown = true;
     Loop.setPaused(true);
-    if (pauseBtn) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
+    syncPauseBtn();
+    syncSpeedBtns();
     Records.add(Records.fromState(s));
     Save.clear();
     if (deathDetails) {

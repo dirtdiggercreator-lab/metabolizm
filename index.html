@@ -29,10 +29,21 @@ window.addEventListener('error', function(e){
       <div id="indicators"></div>
       <div id="organ-panel"></div>
       <div id="speed-controls">
-        <button id="speed-pause" title="Пауза">⏸</button>
-        <button class="speed-btn active" data-speed="1">1×</button>
-        <button class="speed-btn" data-speed="2">2×</button>
-        <button class="speed-btn" data-speed="4">4×</button>
+        <button id="speed-pause" title="Пауза / Плей">⏸</button>
+        <button class="speed-btn" data-speed="2" title="2×">
+          <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true">
+            <polygon points="0,0 10,7 0,14" fill="currentColor"/>
+            <polygon points="8,0 18,7 8,14" fill="currentColor"/>
+          </svg>
+        </button>
+        <button class="speed-btn" data-speed="4" title="4×">
+          <svg viewBox="0 0 25 14" width="25" height="14" aria-hidden="true">
+            <polygon points="0,0 7,7 0,14" fill="currentColor"/>
+            <polygon points="6,0 13,7 6,14" fill="currentColor"/>
+            <polygon points="12,0 19,7 12,14" fill="currentColor"/>
+            <polygon points="18,0 25,7 18,14" fill="currentColor"/>
+          </svg>
+        </button>
       </div>
     </main>
     <footer id="bottom-bar">
