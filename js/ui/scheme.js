@@ -1,8 +1,10 @@
-// scheme.js — рендер схемы организма: светящийся силуэт, сосуды, объёмные органы.
+// scheme.js — рендер схемы организма: плавный светящийся силуэт, сосуды, объёмные органы.
 const Scheme = {
   canvas: null, ctx: null,
+  staticCanvas: null,
   logicalW: 400, logicalH: 700,
   scale: 1, offsetX: 0, offsetY: 0,
+  cssW: 0, cssH: 0, dpr: 1,
   state: null,
   selected: null,
 
@@ -23,6 +25,48 @@ const Scheme = {
     { id: 'intestines',  x: 120, y: 482, w: 160, h: 106 }
   ],
 
+  bodyPts: [
+    [188,116],
+    [186,152],[150,153],[120,164],[100,186],[84,206],
+    [72,250],[64,320],[58,395],[54,450],[60,498],
+    [88,502],[93,455],[100,395],[106,330],[112,270],[124,238],
+    [116,300],[106,380],[99,470],[95,555],
+    [96,625],[103,686],[156,686],[166,655],[178,615],[195,598],
+    [205,598],[222,615],[234,655],[244,686],[297,686],
+    [304,625],[305,555],[301,470],[294,380],[284,300],[276,238],
+    [288,270],[294,330],[300,395],[307,455],[312,502],
+    [340,498],[346,450],[342,395],[336,320],[328,250],
+    [316,206],[300,186],[280,164],[250,153],[214,152],
+    [212,116]
+  ],
+
+  arteryPaths: [
+    [[200,246],[198,196],[196,150],[190,120],[182,102]],
+    [[202,196],[204,150],[210,120],[218,102]],
+    [[196,240],[160,222],[122,228],[94,262],[74,332],[62,432]],
+    [[74,332],[66,384]],
+    [[204,240],[240,222],[278,228],[306,262],[326,332],[338,432]],
+    [[326,332],[334,384]],
+    [[200,268],[198,340],[196,420],[196,500],[196,558]],
+    [[196,430],[162,442],[140,456]],
+    [[196,430],[234,442],[262,456]],
+    [[196,500],[172,520]],
+    [[196,500],[222,520]],
+    [[196,558],[178,608],[152,668]],
+    [[196,558],[218,608],[246,668]]
+  ],
+
+  veinPaths: [
+    [[206,248],[205,196],[206,150],[212,122],[218,106]],
+    [[204,246],[168,236],[130,244],[102,278],[82,344],[72,438]],
+    [[196,244],[232,236],[268,244],[296,278],[318,344],[330,438]],
+    [[204,272],[203,340],[203,420],[203,500],[203,556]],
+    [[203,436],[168,448],[148,460]],
+    [[203,436],[238,448],[258,460]],
+    [[203,556],[184,604],[160,662]],
+    [[203,556],[222,604],[244,662]]
+  ],
+
   init(canvas, state) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -35,11 +79,14 @@ const Scheme = {
   resize() {
     const dpr = window.devicePixelRatio || 1;
     const rect = this.canvas.getBoundingClientRect();
+    this.dpr = dpr;
+    this.cssW = rect.width;
+    this.cssH = rect.height;
     this.canvas.width = rect.width * dpr;
     this.canvas.height = rect.height * dpr;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const w = rect.width, h = rect.height;
 
+    const w = rect.width, h = rect.height;
     const rightPanel = 132;
     const padX = 6;
     const availW = Math.max(80, w - rightPanel - padX * 2);
@@ -48,6 +95,8 @@ const Scheme = {
     this.scale = Math.min(availW / this.logicalW, availH / this.logicalH);
     this.offsetX = padX + (availW - this.logicalW * this.scale) / 2;
     this.offsetY = 8 + (availH - this.logicalH * this.scale) / 2;
+
+    this.buildStatic();
   },
 
   L(x, y) { return [this.offsetX + x * this.scale, this.offsetY + y * this.scale]; },
@@ -75,120 +124,148 @@ const Scheme = {
     return best;
   },
 
+  // ---------- путь тела (плавный, closed) ----------
+  bodyPath(ctx) {
+    const P = this.bodyPts.map(p => this.L(p[0], p[1]));
+    const n = P.length;
+    ctx.beginPath();
+    const m0 = [(P[0][0] + P[n - 1][0]) / 2, (P[0][1] + P[n - 1][1]) / 2];
+    ctx.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) {
+      const cur = P[i], next = P[(i + 1) % n];
+      const mid = [(cur[0] + next[0]) / 2, (cur[1] + next[1]) / 2];
+      ctx.quadraticCurveTo(cur[0], cur[1], mid[0], mid[1]);
+    }
+    ctx.closePath();
+  },
+
+  smoothOpen(ctx, pts) {
+    const P = pts.map(p => this.L(p[0], p[1]));
+    ctx.beginPath();
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < P.length - 1; i++) {
+      const cur = P[i], next = P[i + 1];
+      const mid = [(cur[0] + next[0]) / 2, (cur[1] + next[1]) / 2];
+      ctx.quadraticCurveTo(cur[0], cur[1], mid[0], mid[1]);
+    }
+    const last = P[P.length - 1];
+    ctx.lineTo(last[0], last[1]);
+    ctx.stroke();
+  },
+
+  // ---------- статический слой (фон, тело, сосуды) ----------
+  buildStatic() {
+    const sc = document.createElement('canvas');
+    sc.width = this.canvas.width;
+    sc.height = this.canvas.height;
+    const c = sc.getContext('2d');
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const w = this.cssW, h = this.cssH;
+
+    // фон
+    const g = c.createRadialGradient(w * 0.45, h * 0.4, 10, w * 0.5, h * 0.55, Math.max(w, h) * 0.8);
+    g.addColorStop(0, '#0e2238');
+    g.addColorStop(0.5, '#081524');
+    g.addColorStop(1, '#02050a');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+
+    // «клетки» на фоне (боке)
+    const cells = [
+      [40, 600, 72, 0.10], [350, 520, 82, 0.10], [70, 220, 44, 0.08],
+      [330, 180, 50, 0.08], [200, 662, 62, 0.07], [382, 650, 52, 0.09], [20, 420, 40, 0.07]
+    ];
+    for (const [cx, cy, r, a] of cells) {
+      const [px, py] = this.L(cx, cy);
+      const rg = c.createRadialGradient(px, py, this.S(r * 0.12), px, py, this.S(r));
+      rg.addColorStop(0, `rgba(200,40,50,${a * 1.7})`);
+      rg.addColorStop(0.6, `rgba(150,20,30,${a})`);
+      rg.addColorStop(1, 'rgba(120,10,20,0)');
+      c.fillStyle = rg;
+      c.beginPath(); c.arc(px, py, this.S(r), 0, Math.PI * 2); c.fill();
+    }
+
+    // тело
+    c.save();
+    this.bodyPath(c);
+    const top = this.L(200, 40), bot = this.L(200, 700);
+    const g2 = c.createLinearGradient(top[0], top[1], bot[0], bot[1]);
+    g2.addColorStop(0, 'rgba(56,130,190,0.40)');
+    g2.addColorStop(0.5, 'rgba(22,66,108,0.40)');
+    g2.addColorStop(1, 'rgba(8,26,44,0.48)');
+    c.fillStyle = g2;
+    c.fill();
+    c.shadowColor = '#2fb5ff';
+    c.shadowBlur = this.S(16);
+    c.strokeStyle = 'rgba(120,220,255,0.88)';
+    c.lineWidth = this.S(1.8);
+    c.stroke();
+    c.restore();
+
+    // голова
+    c.save();
+    const [hx, hy] = this.L(200, 78);
+    c.beginPath();
+    c.arc(hx, hy, this.S(50), 0, Math.PI * 2);
+    const gh = c.createRadialGradient(hx - this.S(14), hy - this.S(16), this.S(4), hx, hy, this.S(52));
+    gh.addColorStop(0, 'rgba(90,170,230,0.55)');
+    gh.addColorStop(1, 'rgba(14,44,74,0.45)');
+    c.fillStyle = gh;
+    c.fill();
+    c.shadowColor = '#2fb5ff';
+    c.shadowBlur = this.S(14);
+    c.strokeStyle = 'rgba(120,220,255,0.88)';
+    c.lineWidth = this.S(1.8);
+    c.stroke();
+    c.restore();
+
+    // сосуды
+    c.save();
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    c.strokeStyle = 'rgba(70,150,255,0.55)';
+    c.shadowColor = 'rgba(40,130,255,0.9)';
+    c.shadowBlur = this.S(8);
+    c.lineWidth = this.S(1.6);
+    for (const p of this.veinPaths) this.smoothOpen(c, p);
+
+    c.strokeStyle = 'rgba(255,175,70,0.88)';
+    c.shadowColor = 'rgba(255,150,40,0.95)';
+    c.lineWidth = this.S(1.9);
+    for (const p of this.arteryPaths) this.smoothOpen(c, p);
+    c.restore();
+
+    this.staticCanvas = sc;
+  },
+
+  // ---------- кадр ----------
   draw() {
     if (!this.ctx || !this.state) return;
     const ctx = this.ctx;
     const s = this.state;
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.cssW, this.cssH);
+    if (this.staticCanvas) ctx.drawImage(this.staticCanvas, 0, 0, this.cssW, this.cssH);
 
-    this.drawBackground(ctx);
-    this.drawBody(ctx, s);
-    this.drawVessels(ctx);
     this.drawConnections(ctx, s);
     this.drawFatOverlay(ctx, s.fatOverload || 0);
+
+    // пульсирующее свечение сердца
+    const [hx, hy] = this.L(200, 262);
+    const t = performance.now() / 600;
+    const pr = this.S(34 + 3 * Math.sin(t));
+    const pg = ctx.createRadialGradient(hx, hy, this.S(4), hx, hy, pr);
+    pg.addColorStop(0, 'rgba(255,90,90,0.22)');
+    pg.addColorStop(1, 'rgba(255,60,60,0)');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(hx, hy, pr, 0, Math.PI * 2); ctx.fill();
 
     for (const sh of this.shapes) {
       const st = s.organs[sh.id];
       if (!st) continue;
       this.drawOrgan(ctx, sh, st.health, this.selected === sh.id);
     }
-  },
-
-  drawBackground(ctx) {
-    const w = this.canvas.width, h = this.canvas.height;
-    const g = ctx.createRadialGradient(w * 0.45, h * 0.42, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-    g.addColorStop(0, '#0d1b2a');
-    g.addColorStop(0.55, '#08111c');
-    g.addColorStop(1, '#03060a');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-  },
-
-  _addPoly(ctx, pts) {
-    const first = this.L(pts[0][0], pts[0][1]);
-    ctx.moveTo(first[0], first[1]);
-    for (let i = 1; i < pts.length; i++) {
-      const p = this.L(pts[i][0], pts[i][1]);
-      ctx.lineTo(p[0], p[1]);
-    }
-    ctx.closePath();
-  },
-
-  bodyPath(ctx) {
-    ctx.beginPath();
-    const [hx, hy] = this.L(200, 78);
-    ctx.arc(hx, hy, this.S(52), 0, Math.PI * 2);
-    ctx.closePath();
-    this._addPoly(ctx, [[184,122],[216,122],[216,154],[184,154]]);
-    this._addPoly(ctx, [[120,150],[280,150],[305,200],[310,600],[90,600],[95,200]]);
-    this._addPoly(ctx, [[118,165],[70,195],[55,440],[85,445],[100,230]]);
-    this._addPoly(ctx, [[282,165],[330,195],[345,440],[315,445],[300,230]]);
-    this._addPoly(ctx, [[100,600],[100,690],[165,690],[185,600]]);
-    this._addPoly(ctx, [[300,600],[300,690],[235,690],[215,600]]);
-  },
-
-  drawBody(ctx, state) {
-    ctx.save();
-    this.bodyPath(ctx);
-
-    // полупрозрачное «стеклянное» тело
-    const top = this.L(200, 40), bot = this.L(200, 700);
-    const g = ctx.createLinearGradient(top[0], top[1], bot[0], bot[1]);
-    g.addColorStop(0, 'rgba(38, 96, 140, 0.42)');
-    g.addColorStop(0.5, 'rgba(18, 54, 86, 0.38)');
-    g.addColorStop(1, 'rgba(8, 24, 40, 0.45)');
-    ctx.fillStyle = g;
-    ctx.fill();
-
-    // голубое свечение контура
-    ctx.shadowColor = '#36b9ff';
-    ctx.shadowBlur = this.S(14);
-    ctx.strokeStyle = 'rgba(110, 220, 255, 0.85)';
-    ctx.lineWidth = this.S(2);
-    ctx.stroke();
-    ctx.restore();
-  },
-
-  _curve(ctx, x1, y1, cx, cy, x2, y2) {
-    const a = this.L(x1, y1), c = this.L(cx, cy), b = this.L(x2, y2);
-    ctx.beginPath();
-    ctx.moveTo(a[0], a[1]);
-    ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]);
-    ctx.stroke();
-  },
-
-  drawVessels(ctx) {
-    ctx.save();
-    ctx.globalAlpha = 0.32;
-    ctx.shadowColor = '#ff9d2e';
-    ctx.shadowBlur = this.S(7);
-    ctx.lineWidth = this.S(1.3);
-    ctx.strokeStyle = '#ffb347';
-
-    // артерии от сердца
-    this._curve(ctx, 200, 255, 200, 160, 200, 115);   // к голове
-    this._curve(ctx, 196, 255, 120, 230, 80, 300);    // левая рука
-    this._curve(ctx, 204, 255, 280, 230, 320, 300);   // правая рука
-    this._curve(ctx, 198, 265, 150, 420, 140, 650);   // левая нога
-    this._curve(ctx, 202, 265, 250, 420, 260, 650);   // правая нога
-
-    // более тонкие ответвления
-    ctx.globalAlpha = 0.22;
-    ctx.lineWidth = this.S(0.9);
-    this._curve(ctx, 80, 300, 70, 380, 80, 430);
-    this._curve(ctx, 320, 300, 330, 380, 320, 430);
-    this._curve(ctx, 150, 360, 130, 400, 130, 470);
-    this._curve(ctx, 250, 360, 270, 400, 270, 470);
-
-    // вены (синие)
-    ctx.globalAlpha = 0.2;
-    ctx.shadowColor = '#2e9bff';
-    ctx.strokeStyle = '#4aa8ff';
-    ctx.lineWidth = this.S(1.1);
-    this._curve(ctx, 204, 250, 215, 160, 206, 118);
-    this._curve(ctx, 190, 255, 110, 280, 75, 330);
-    this._curve(ctx, 210, 255, 290, 280, 325, 330);
-    ctx.restore();
   },
 
   drawConnections(ctx, state) {
@@ -201,11 +278,11 @@ const Scheme = {
       const len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len, ny = dx / len;
       const active = this.selected === sh.id;
-      const alpha = active ? 0.55 : 0.14;
+      const alpha = active ? 0.5 : 0.10;
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = this.S(active ? 1.6 : 0.9);
+      ctx.lineWidth = this.S(active ? 1.5 : 0.8);
 
       ctx.strokeStyle = '#4fd1c5';
       ctx.beginPath();
@@ -224,15 +301,17 @@ const Scheme = {
 
   drawFatOverlay(ctx, overload) {
     if (overload <= 0) return;
-    const alpha = Math.min(0.28, overload / 220);
+    const alpha = Math.min(0.25, overload / 240);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = '#ffcf6a';
     ctx.translate(this.offsetX + this.S(200), this.offsetY + this.S(350));
-    ctx.scale(1.04, 1.04);
+    ctx.scale(1.045, 1.04);
     ctx.translate(-(this.offsetX + this.S(200)), -(this.offsetY + this.S(350)));
     this.bodyPath(ctx);
     ctx.fill();
+    const [hx, hy] = this.L(200, 78);
+    ctx.beginPath(); ctx.arc(hx, hy, this.S(50), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   },
 
@@ -278,9 +357,9 @@ const Scheme = {
         break;
       case 'adrenals':
         ctx.moveTo(x + w * 0.5, y);
-        ctx.lineTo(x + w, y + h);
+        ctx.quadraticCurveTo(x + w, y + h * 0.3, x + w, y + h);
         ctx.lineTo(x, y + h);
-        ctx.closePath();
+        ctx.quadraticCurveTo(x, y + h * 0.3, x + w * 0.5, y);
         break;
       case 'kidneys':
         ctx.moveTo(x + w * 0.6, y);
@@ -289,9 +368,9 @@ const Scheme = {
         ctx.bezierCurveTo(x, y + h, x, y, x + w * 0.6, y);
         break;
       case 'thyroid':
-        ctx.moveTo(x + w * 0.5, y + h * 0.3);
-        ctx.bezierCurveTo(x + w * 0.8, y - h * 0.2, x + w, y + h * 0.2, x + w * 0.5, y + h * 0.7);
-        ctx.bezierCurveTo(x, y + h * 0.2, x + w * 0.2, y - h * 0.2, x + w * 0.5, y + h * 0.3);
+        ctx.ellipse(x + w * 0.28, cy, w * 0.28, h * 0.5, 0, 0, Math.PI * 2);
+        ctx.moveTo(x + w * 0.72 + w * 0.28, cy);
+        ctx.ellipse(x + w * 0.72, cy, w * 0.28, h * 0.5, 0, 0, Math.PI * 2);
         break;
       case 'intestines':
         this.roundRect(ctx, x, y, w, h, Math.min(w, h) * 0.22);
@@ -299,6 +378,70 @@ const Scheme = {
       default:
         this.roundRect(ctx, x, y, w, h, 8);
     }
+  },
+
+  drawOrganDetails(ctx, id, x, y, w, h) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = this.S(1);
+    ctx.lineCap = 'round';
+
+    const P = (ax, ay, bx, by, cx2, cy2) => {
+      ctx.beginPath();
+      ctx.moveTo(x + w * ax, y + h * ay);
+      ctx.quadraticCurveTo(x + w * bx, y + h * by, x + w * cx2, y + h * cy2);
+      ctx.stroke();
+    };
+
+    switch (id) {
+      case 'brain':
+        P(0.22, 0.42, 0.38, 0.18, 0.5, 0.4);
+        P(0.5, 0.4, 0.64, 0.2, 0.8, 0.44);
+        P(0.28, 0.62, 0.42, 0.44, 0.52, 0.66);
+        P(0.52, 0.66, 0.64, 0.5, 0.76, 0.66);
+        break;
+      case 'lungs':
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.5, y + h * 0.1);
+        ctx.lineTo(x + w * 0.44, y + h * 0.44);
+        ctx.stroke();
+        P(0.44, 0.44, 0.32, 0.55, 0.3, 0.68);
+        P(0.44, 0.44, 0.56, 0.52, 0.6, 0.64);
+        break;
+      case 'heart':
+        P(0.5, 0.42, 0.36, 0.58, 0.46, 0.8);
+        P(0.3, 0.5, 0.44, 0.44, 0.58, 0.52);
+        break;
+      case 'liver':
+        P(0.12, 0.45, 0.45, 0.5, 0.86, 0.5);
+        break;
+      case 'stomach':
+        P(0.3, 0.24, 0.72, 0.46, 0.46, 0.8);
+        break;
+      case 'intestines':
+        for (const ry of [0.2, 0.38, 0.56, 0.74]) {
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.12, y + h * ry);
+          for (let i = 0; i < 4; i++) {
+            const ax = 0.12 + (i + 1) * 0.19;
+            const bx = 0.12 + (i + 0.5) * 0.19;
+            ctx.quadraticCurveTo(x + w * bx, y + h * (ry + (i % 2 ? 0.08 : -0.08)),
+                                 x + w * ax, y + h * ry);
+          }
+          ctx.stroke();
+        }
+        break;
+      case 'kidneys':
+        P(0.55, 0.32, 0.74, 0.5, 0.55, 0.68);
+        break;
+      case 'pancreas':
+        P(0.08, 0.52, 0.5, 0.35, 0.92, 0.58);
+        break;
+      case 'gallbladder':
+        P(0.5, 0.2, 0.44, 0.5, 0.52, 0.82);
+        break;
+    }
+    ctx.restore();
   },
 
   drawOrgan(ctx, sh, health, selected) {
@@ -309,26 +452,33 @@ const Scheme = {
     ctx.save();
     ctx.beginPath();
     this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
+    ctx.closePath();
 
-    // свечение и объём
     ctx.shadowColor = color;
-    ctx.shadowBlur = this.S(selected ? 14 : 8);
+    ctx.shadowBlur = this.S(selected ? 14 : 7);
     ctx.fillStyle = color;
-    ctx.globalAlpha = 0.92;
+    ctx.globalAlpha = 0.9;
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // блик сверху-слева
-    const hx = px + sw * 0.35, hy = py + shh * 0.3;
-    const g = ctx.createRadialGradient(hx, hy, 1, px + sw / 2, py + shh / 2, Math.max(sw, shh) * 0.7);
-    g.addColorStop(0, 'rgba(255,255,255,0.38)');
-    g.addColorStop(0.55, 'rgba(255,255,255,0.08)');
-    g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.save();
+    ctx.clip();
+    const g = ctx.createRadialGradient(
+      px + sw * 0.34, py + shh * 0.28, this.S(1),
+      px + sw * 0.5, py + shh * 0.55, Math.max(sw, shh) * 0.75
+    );
+    g.addColorStop(0, 'rgba(255,255,255,0.42)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+    g.addColorStop(1, 'rgba(0,0,0,0.30)');
     ctx.fillStyle = g;
-    ctx.fill();
+    ctx.fillRect(px - 4, py - 4, sw + 8, shh + 8);
+    this.drawOrganDetails(ctx, sh.id, px, py, sw, shh);
+    ctx.restore();
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-    ctx.lineWidth = this.S(1);
+    ctx.beginPath();
+    this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = this.S(0.9);
     ctx.stroke();
     ctx.restore();
 
@@ -336,7 +486,7 @@ const Scheme = {
       const fs = Math.max(8, Math.min(11, shh * 0.7));
       ctx.save();
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowColor = 'rgba(0,0,0,0.7)';
       ctx.shadowBlur = this.S(3);
       ctx.font = `600 ${fs}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
@@ -390,12 +540,15 @@ const Scheme = {
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    const g = ctx.createRadialGradient(x + sw * 0.35, y + sh * 0.3, 1, w / 2, h / 2, Math.max(sw, sh) * 0.7);
+    ctx.save();
+    ctx.clip();
+    const g = ctx.createRadialGradient(x + sw * 0.34, y + sh * 0.28, 1, w / 2, h / 2, Math.max(sw, sh) * 0.75);
     g.addColorStop(0, 'rgba(255,255,255,0.4)');
     g.addColorStop(0.6, 'rgba(255,255,255,0.05)');
     g.addColorStop(1, 'rgba(0,0,0,0.25)');
     ctx.fillStyle = g;
-    ctx.fill();
+    ctx.fillRect(x - 4, y - 4, sw + 8, sh + 8);
+    ctx.restore();
     ctx.restore();
 
     ctx.save();
