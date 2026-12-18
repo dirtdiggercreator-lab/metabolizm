@@ -101,15 +101,15 @@ const Scheme = {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width, h = rect.height;
-    const rightPanel = 55;
-    const padX = 8;
+    const rightPanel = 20;
+    const padX = 4;
     const availW = Math.max(80, w - rightPanel - padX);
-    const availH = Math.max(80, h - 16);
+    const availH = Math.max(80, h - 8);
 
     this.scale = Math.min(availW / this.logicalW, availH / this.logicalH);
     const extraW = availW - this.logicalW * this.scale;
-    this.offsetX = padX + extraW * 0.65;
-    this.offsetY = 8 + (availH - this.logicalH * this.scale) / 2;
+    this.offsetX = padX + extraW * 0.45;
+    this.offsetY = 4 + (availH - this.logicalH * this.scale) / 2;
 
     this.buildStatic();
   },
@@ -118,9 +118,9 @@ const Scheme = {
   S(v) { return v * this.scale; },
 
   healthColor(health) {
-    if (health >= 70) return '#4caf7d';
-    if (health >= 40) return '#d9a441';
-    return '#c94848';
+    if (health >= 70) return '#4fd1c5';
+    if (health >= 40) return '#ffd166';
+    return '#ff6b6b';
   },
 
   hitTest(lx, ly) {
@@ -635,20 +635,18 @@ const Scheme = {
     this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
     ctx.closePath();
 
-    // полупрозрачная «стеклянная» заливка с внутренним свечением
     const cx = px + sw / 2, cy = py + shh / 2;
     const grad = ctx.createRadialGradient(cx, cy, this.S(1), cx, cy, Math.max(sw, shh) * 0.72);
-    grad.addColorStop(0, this.hexToRgba(color, 0.42 + 0.12 * level));
-    grad.addColorStop(0.65, this.hexToRgba(color, 0.26 + 0.10 * level));
-    grad.addColorStop(1, this.hexToRgba(color, 0.15 + 0.10 * level));
+    grad.addColorStop(0, this.hexToRgba(color, 0.26 + 0.08 * level));
+    grad.addColorStop(0.65, this.hexToRgba(color, 0.14 + 0.06 * level));
+    grad.addColorStop(1, this.hexToRgba(color, 0.07 + 0.06 * level));
     ctx.fillStyle = grad;
 
     ctx.shadowColor = color;
-    ctx.shadowBlur = this.S((selected ? 12 : 8) + 22 * level) * pulse;
+    ctx.shadowBlur = this.S((selected ? 8 : 4) + 12 * level) * pulse;
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // детали внутри + мягкий блик
     ctx.save();
     ctx.clip();
     this.drawOrganDetails(ctx, sh.id, px, py, sw, shh);
@@ -656,27 +654,33 @@ const Scheme = {
       px + sw * 0.34, py + shh * 0.28, this.S(1),
       px + sw * 0.5, py + shh * 0.5, Math.max(sw, shh) * 0.75
     );
-    g2.addColorStop(0, 'rgba(255,255,255,0.22)');
-    g2.addColorStop(0.5, 'rgba(255,255,255,0.03)');
-    g2.addColorStop(1, 'rgba(0,0,0,0.12)');
+    g2.addColorStop(0, 'rgba(255,255,255,0.16)');
+    g2.addColorStop(0.5, 'rgba(255,255,255,0.02)');
+    g2.addColorStop(1, 'rgba(0,0,0,0.10)');
     ctx.fillStyle = g2;
     ctx.fillRect(px - 4, py - 4, sw + 8, shh + 8);
     ctx.restore();
 
-    // светящийся контур (агрессивнее при проблемах)
+    // светящийся контур по краям
     ctx.beginPath();
     this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
     ctx.closePath();
-    ctx.strokeStyle = this.hexToRgba(color, 0.85);
-    ctx.lineWidth = this.S(1.3);
+    ctx.strokeStyle = this.hexToRgba(color, 0.95);
+    ctx.lineWidth = this.S(1.6);
     ctx.shadowColor = color;
-    ctx.shadowBlur = this.S(6 + 16 * level) * pulse;
+    ctx.shadowBlur = this.S(10 + 18 * level) * pulse;
     ctx.stroke();
     ctx.shadowBlur = 0;
 
+    ctx.beginPath();
+    this.drawOrganShape(ctx, sh.id, px, py, sw, shh);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = this.S(0.8);
+    ctx.stroke();
+
     ctx.restore();
 
-    // цифры здоровья
     if (sw >= 18 && shh >= 10) {
       const healthy = health >= 70;
       const strong = selected || !healthy;
@@ -737,12 +741,12 @@ const Scheme = {
     ctx.closePath();
 
     const grad = ctx.createRadialGradient(x + sw / 2, y + sh / 2, 1, x + sw / 2, y + sh / 2, Math.max(sw, sh) * 0.72);
-    grad.addColorStop(0, this.hexToRgba(color, 0.5 + 0.12 * level));
-    grad.addColorStop(0.65, this.hexToRgba(color, 0.3 + 0.1 * level));
-    grad.addColorStop(1, this.hexToRgba(color, 0.18 + 0.1 * level));
+    grad.addColorStop(0, this.hexToRgba(color, 0.30 + 0.08 * level));
+    grad.addColorStop(0.65, this.hexToRgba(color, 0.16 + 0.06 * level));
+    grad.addColorStop(1, this.hexToRgba(color, 0.08 + 0.06 * level));
     ctx.fillStyle = grad;
     ctx.shadowColor = color;
-    ctx.shadowBlur = 12 + 18 * level;
+    ctx.shadowBlur = 8 + 14 * level;
     ctx.fill();
     ctx.shadowBlur = 0;
 
@@ -754,12 +758,19 @@ const Scheme = {
     ctx.beginPath();
     this.drawOrganShape(ctx, id, x, y, sw, sh);
     ctx.closePath();
-    ctx.strokeStyle = this.hexToRgba(color, 0.85);
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = this.hexToRgba(color, 0.95);
+    ctx.lineWidth = 1.8;
     ctx.shadowColor = color;
-    ctx.shadowBlur = 8 + 14 * level * pulse;
+    ctx.shadowBlur = 10 + 18 * level * pulse;
     ctx.stroke();
     ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    this.drawOrganShape(ctx, id, x, y, sw, sh);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
     ctx.restore();
 
     ctx.save();
