@@ -254,3 +254,11 @@ html, body {
 .menu-btn:disabled { opacity: 0.35; }
 .menu-btn.primary { background: #4caf7d; color: #0e1a12; }
 #menu-info { min-height: 20px; font-size: 13px; color: #8b95a5; text-align: center; padding: 0 24px; }
+
+#err-banner {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 9999;
+  background: #c94848; color: #fff;
+  font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  padding: 6px 8px; white-space: pre-wrap;
+  max-height: 45%; overflow: auto;
+}

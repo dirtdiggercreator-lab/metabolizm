@@ -4,9 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Метаболизм</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
+<script id="err-banner-script">
+window.addEventListener('error', function(e){
+  var b = document.getElementById('err-banner');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'err-banner';
+    document.body.appendChild(b);
+  }
+  b.textContent += 'ОШИБКА: ' + (e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + '\n';
+});
+</script>
+
   <div id="app">
     <header id="top-bar">
       <span>Метаболизм</span>
@@ -61,47 +72,47 @@
     <pre id="log-content"></pre>
   </div>
 
-  <script src="js/data/organs.js"></script>
-  <script src="js/data/substances.js"></script>
-  <script src="js/data/chains.js"></script>
-  <script src="js/data/events.js"></script>
-  <script src="js/data/texts.js"></script>
-  <script src="js/data/balance.js"></script>
-  <script src="js/data/wishes.js"></script>
-  <script src="js/data/symptoms.js"></script>
-  <script src="js/data/stages.js"></script>
-  <script src="js/data/world.js"></script>
-  <script src="js/data/conditions.js"></script>
-  <script src="js/data/chronic.js"></script>
+  <script src="js/data/organs.js?v=3"></script>
+  <script src="js/data/substances.js?v=3"></script>
+  <script src="js/data/chains.js?v=3"></script>
+  <script src="js/data/events.js?v=3"></script>
+  <script src="js/data/texts.js?v=3"></script>
+  <script src="js/data/balance.js?v=3"></script>
+  <script src="js/data/wishes.js?v=3"></script>
+  <script src="js/data/symptoms.js?v=3"></script>
+  <script src="js/data/stages.js?v=3"></script>
+  <script src="js/data/world.js?v=3"></script>
+  <script src="js/data/conditions.js?v=3"></script>
+  <script src="js/data/chronic.js?v=3"></script>
 
-  <script src="js/core/state.js"></script>
-  <script src="js/core/engine.js"></script>
-  <script src="js/core/ui.js"></script>
-  <script src="js/core/loop.js"></script>
-  <script src="js/core/events.js"></script>
-  <script src="js/core/rng.js"></script>
+  <script src="js/core/state.js?v=3"></script>
+  <script src="js/core/engine.js?v=3"></script>
+  <script src="js/core/ui.js?v=3"></script>
+  <script src="js/core/loop.js?v=3"></script>
+  <script src="js/core/events.js?v=3"></script>
+  <script src="js/core/rng.js?v=3"></script>
 
-  <script src="js/systems/organs.js"></script>
-  <script src="js/systems/metabolism.js"></script>
-  <script src="js/systems/signals.js"></script>
-  <script src="js/systems/combat.js"></script>
-  <script src="js/systems/analyses.js"></script>
-  <script src="js/systems/save.js"></script>
-  <script src="js/systems/settings.js"></script>
-  <script src="js/systems/encyclopedia.js"></script>
-  <script src="js/systems/share.js"></script>
-  <script src="js/systems/indicators.js"></script>
-  <script src="js/systems/stages.js"></script>
-  <script src="js/systems/wishes.js"></script>
-  <script src="js/systems/conditions.js"></script>
-  <script src="js/systems/status.js"></script>
-  <script src="js/systems/logger.js"></script>
-  <script src="js/systems/records.js"></script>
+  <script src="js/systems/organs.js?v=3"></script>
+  <script src="js/systems/metabolism.js?v=3"></script>
+  <script src="js/systems/signals.js?v=3"></script>
+  <script src="js/systems/combat.js?v=3"></script>
+  <script src="js/systems/analyses.js?v=3"></script>
+  <script src="js/systems/save.js?v=3"></script>
+  <script src="js/systems/settings.js?v=3"></script>
+  <script src="js/systems/encyclopedia.js?v=3"></script>
+  <script src="js/systems/share.js?v=3"></script>
+  <script src="js/systems/indicators.js?v=3"></script>
+  <script src="js/systems/stages.js?v=3"></script>
+  <script src="js/systems/wishes.js?v=3"></script>
+  <script src="js/systems/conditions.js?v=3"></script>
+  <script src="js/systems/status.js?v=3"></script>
+  <script src="js/systems/logger.js?v=3"></script>
+  <script src="js/systems/records.js?v=3"></script>
 
-  <script src="js/ui/scheme.js"></script>
-  <script src="js/ui/panels.js"></script>
-  <script src="js/ui/swipes.js"></script>
+  <script src="js/ui/scheme.js?v=3"></script>
+  <script src="js/ui/panels.js?v=3"></script>
+  <script src="js/ui/swipes.js?v=3"></script>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=3"></script>
 </body>
 </html>
