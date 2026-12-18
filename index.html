@@ -24,7 +24,19 @@
         <button class="speed-btn" data-speed="4">4×</button>
       </div>
     </main>
-    <footer id="bottom-bar"></footer>
+    <footer id="bottom-bar">
+      <button class="bottom-btn" data-panel="analyses">🩸 Анализы</button>
+      <button class="bottom-btn" data-panel="encyclopedia">📖 Энциклопедия</button>
+      <button class="bottom-btn" data-panel="wishes">🍽 Желания</button>
+    </footer>
+  </div>
+
+  <div id="panel-overlay">
+    <div id="panel-header">
+      <span id="panel-title">Панель</span>
+      <button id="panel-close">Закрыть</button>
+    </div>
+    <div id="panel-content"></div>
   </div>
 
   <div id="log-overlay">

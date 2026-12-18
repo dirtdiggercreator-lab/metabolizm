@@ -82,6 +82,37 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+
+  // --- нижние кнопки ---
+  const panelOverlay = document.getElementById('panel-overlay');
+  const panelTitle = document.getElementById('panel-title');
+  const panelContent = document.getElementById('panel-content');
+  const panelClose = document.getElementById('panel-close');
+
+  function openPanel(kind) {
+    if (!panelOverlay) return;
+    let title = '', html = '';
+    if (kind === 'analyses') {
+      title = 'Анализы';
+      html = '<div class="panel-section-title">Кровь</div>' + Analyses.renderTab(state, 'blood');
+    } else if (kind === 'encyclopedia') {
+      title = 'Энциклопедия';
+      html = Encyclopedia.renderOrgans(state);
+    } else if (kind === 'wishes') {
+      title = 'Желания';
+      html = '<div class="panel-section-title">Желания</div>' +
+             '<div style="color:#8b95a5">Панель желаний в разработке: скоро здесь можно будет заказать еду, воду, сон и т.д.</div>';
+    }
+    panelTitle.textContent = title;
+    panelContent.innerHTML = html;
+    panelOverlay.style.display = 'flex';
+  }
+
+  document.querySelectorAll('.bottom-btn').forEach(btn => {
+    btn.addEventListener('click', () => openPanel(btn.dataset.panel));
+  });
+  if (panelClose) panelClose.addEventListener('click', () => { panelOverlay.style.display = 'none'; });
+
   let n = 0;
   Loop.start(state, (s) => {
     n++;
