@@ -17,7 +17,8 @@ window.addEventListener('DOMContentLoaded', () => {
       `<div class="ind-row"><span class="ind-label">пульс</span><span class="ind-value">${ind.pulse}</span></div>` +
       `<div class="ind-row"><span class="ind-label">АД</span><span class="ind-value">${ind.pressure}</span></div>` +
       `<div class="ind-row"><span class="ind-label">t</span><span class="ind-value">${Number(ind.temperature).toFixed(1)}°</span></div>` +
-      `<div class="ind-row"><span class="ind-label">SpO₂</span><span class="ind-value">${ind.spo2}%</span></div>`;
+      `<div class="ind-row"><span class="ind-label">SpO₂</span><span class="ind-value">${ind.spo2}%</span></div>` +
+      `<div class="ind-row"><span class="ind-label">дых.</span><span class="ind-value">${ind.respiration}</span></div>`;
 
     if (!s.signals.length) { sigEl.innerHTML = ''; return; }
     sigEl.innerHTML = s.signals.map(sig => {

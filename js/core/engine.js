@@ -61,10 +61,12 @@ const Engine = {
       const pool = state.pools[fb.node] || {};
       const v = pool[fb.substance] || 0;
       if (v < fb.low) {
-        const t = Math.min(1, (fb.low - v) / fb.low);
+        const span = fb.span || 15;
+        const t = Math.min(1, (fb.low - v) / span);
         rate *= 1 + t * (fb.lowMultiplier - 1);
       } else if (v > fb.high) {
-        const t = Math.min(1, (v - fb.high) / (100 - fb.high));
+        const span = fb.span || 15;
+        const t = Math.min(1, (v - fb.high) / span);
         rate *= 1 - t * (1 - fb.highMultiplier);
       }
     }

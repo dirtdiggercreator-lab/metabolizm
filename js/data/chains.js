@@ -5,7 +5,7 @@
 const CHAINS = [
   // === КИСЛОРОД ===
   { id: 'o2_intake', label: 'O2: мир → лёгкие', from: 'world', to: 'lungs', type: 'intake',
-    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.6, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'oxygen', low: 55, high: 85, lowMultiplier: 1.8, highMultiplier: 0.9 },
+    inputs: [], outputs: [{ substance: 'oxygen', amount: 1 }], baseRate: 1.6, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'oxygen', low: 55, high: 85, lowMultiplier: 1.8, highMultiplier: 0.9 , span: 15},
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'high' },
 
   { id: 'o2_lungs_blood', label: 'O2: лёгкие → кровь', from: 'lungs', to: 'blood', type: 'transport',
@@ -44,10 +44,10 @@ const CHAINS = [
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 0.50, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 1.20, cap: 2.5, loss: 0, conditions: [], defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
-    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 0.50, cap: 1.5, loss: 0,
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.5, cap: 2.5, loss: 0,
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'normal' },
 
   // === ГЛЮКОЗА ===
@@ -67,7 +67,7 @@ const CHAINS = [
   // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
   { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
     inputs: [{ substance: 'glucose', amount: 2 }], outputs: [{ substance: 'glycogen', amount: 1 }],
-    baseRate: 0.10, cap: 0.5, loss: 0,
+    baseRate: 0.05, cap: 0.5, loss: 0,
     conditions: [{ type: 'helper', substance: 'insulin', min: 50, node: 'blood' }, { type: 'helper', substance: 'glucagon', max: 40, node: 'blood' }, { type: 'storageFull', substance: 'glycogen', max: 80 }],
     defaultPriority: 'normal' },
 
@@ -97,11 +97,11 @@ const CHAINS = [
   // === ГОРМОНЫ (поджелудочная) ===
   { id: 'insulin_release', label: 'Инсулин: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'insulin', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', min: 80, node: 'blood' }], defaultPriority: 'normal' },
+    conditions: [{ type: 'substrate', substance: 'glucose', min: 60, node: 'blood' }], defaultPriority: 'normal' },
 
   { id: 'glucagon_release', label: 'Глюкагон: поджелудочная → кровь', from: 'pancreas', to: 'blood', type: 'transport',
     inputs: [], outputs: [{ substance: 'glucagon', amount: 1 }], baseRate: 0.10, cap: 0.3, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', max: 50, node: 'blood' }], defaultPriority: 'normal' }
+    conditions: [{ type: 'substrate', substance: 'glucose', max: 60, node: 'blood' }], defaultPriority: 'normal' }
 ];
 
 // === Минимальные линии потребления/поступления (для проверки движка) ===
@@ -122,4 +122,16 @@ CHAINS.push(
     inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 0.5 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.20, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'kidneys_consume', label: 'Почки: расход O2 → CO2', from: 'kidneys', to: 'kidneys', type: 'break',
     inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.20, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' }
+);
+
+CHAINS.push(
+  { id: 'co2_heart_blood', label: 'CO2: сердце → кровь', from: 'heart', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
+    baseRate: 0.30, cap: 1.0, loss: 0, conditions: [], defaultPriority: 'normal' },
+  { id: 'co2_liver_blood', label: 'CO2: печень → кровь', from: 'liver', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+  { id: 'co2_kidneys_blood', label: 'CO2: почки → кровь', from: 'kidneys', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' }
 );

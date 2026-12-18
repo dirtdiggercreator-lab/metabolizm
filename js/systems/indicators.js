@@ -19,6 +19,8 @@ const Indicators = {
 
     state.indicators.spo2 = Math.round(spo2);
     state.indicators.temperature = Math.round(temp * 10) / 10;
+    const respiration = Math.round(12 + (100 - s.oxygen) * 0.15 + (s.co2 - 40) * 0.2);
+    state.indicators.respiration = Math.max(8, respiration);
 
     // Пульс и давление — прореживание по скорости игры
     const speed = Loop.speed || 1;
