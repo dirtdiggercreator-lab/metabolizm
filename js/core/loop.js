@@ -13,7 +13,7 @@ const Loop = {
     const tickMs = 1000 / BALANCE.tickRate;
 
     this._timer = setInterval(() => {
-      if (this.paused || state.criticalPause) return;
+      if (this.paused || state.criticalPause) { this._last = performance.now(); return; }
 
       const now = performance.now();
       const realDt = (now - this._last) / 1000;
@@ -26,7 +26,7 @@ const Loop = {
     }, tickMs);
   },
 
-  setSpeed(v) { this.speed = v; },
+  setSpeed(v) { this.speed = v; this._last = performance.now(); },
   setPaused(p) { this.paused = !!p; },
   togglePause() { this.paused = !this.paused; return this.paused; },
   stop() { clearInterval(this._timer); this.running = false; }

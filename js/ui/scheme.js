@@ -251,8 +251,8 @@ const Scheme = {
     ctx.fill();
     ctx.restore();
 
-    if (sw >= 18 && shh >= 10) {
-      const fs = Math.max(8, Math.min(11, shh * 0.7));
+    if (sw >= 16 && shh >= 7) {
+      const fs = Math.max(8, Math.min(11, shh * 0.85));
       ctx.save();
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.font = `600 ${fs}px system-ui, sans-serif`;
