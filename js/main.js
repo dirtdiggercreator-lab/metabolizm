@@ -124,6 +124,46 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   if (panelClose) panelClose.addEventListener('click', () => { panelOverlay.style.display = 'none'; });
 
+
+  // --- экран смерти ---
+  const deathScreen = document.getElementById('death-screen');
+  const deathDetails = document.getElementById('death-details');
+  const deathNew = document.getElementById('death-new');
+  const deathRecords = document.getElementById('death-records');
+  let deathShown = false;
+
+  function showDeath(s) {
+    if (deathShown) return;
+    deathShown = true;
+    Loop.setPaused(true);
+    Records.add(Records.fromState(s));
+    Save.clear();
+    if (deathDetails) {
+      const causeMap = {
+        brain: 'Отказ мозга', heart: 'Остановка сердца',
+        lungs: 'Отказ лёгких', kidneys: 'Отказ почек'
+      };
+      const years = State.ageYears(s).toFixed(1);
+      const sec = Math.round(s.elapsedSeconds);
+      const stageLabel = (STAGES[s.stage] && STAGES[s.stage].label) || s.stage;
+      deathDetails.innerHTML =
+        `<div>Причина: <b>${causeMap[s.deathCause] || s.deathCause}</b></div>` +
+        `<div>Возраст: ${years} г (${sec} с) · этап: ${stageLabel}</div>` +
+        `<div>Общий износ: ${(s.wearTotal || 0).toFixed(1)}%</div>`;
+    }
+    if (deathScreen) deathScreen.style.display = 'flex';
+  }
+
+  if (deathNew) deathNew.addEventListener('click', () => {
+    if (deathScreen) deathScreen.style.display = 'none';
+    Save.clear();
+    location.reload();
+  });
+  if (deathRecords) deathRecords.addEventListener('click', () => {
+    if (deathScreen) deathScreen.style.display = 'none';
+    openPanel('records');
+  });
+
   // --- игровой цикл ---
   let n = 0;
   let started = false;
@@ -141,7 +181,8 @@ window.addEventListener('DOMContentLoaded', () => {
       Indicators.compute(s);
       Signals.evaluate(s);
       Logger.checkEvents(s);
-      if (n % 50 === 0) Save.save(s);           // автосейв раз в 5 секунд
+      if (n % 50 === 0 && !s.dead) Save.save(s);
+      if (s.dead) showDeath(s);           // автосейв раз в 5 секунд
       if (n % 10 === 0) Logger.snapshot(s);
       if (n % 3 === 0) {
         Scheme.draw();

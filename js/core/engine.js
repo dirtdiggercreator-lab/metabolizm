@@ -7,7 +7,12 @@ const Engine = {
       this._applyLine(line, state, dt);
     }
     this._decay(state, dt);
-    if (typeof Organs !== 'undefined') { Organs.updateWear(state, dt); Organs.computeWearTotal(state); }
+    if (typeof Organs !== 'undefined') {
+      Organs.updateWear(state, dt);
+      Organs.computeWearTotal(state);
+      Organs.updateHealth(state, dt);
+      Organs.checkDeath(state, dt);
+    }
   },
 
   _conditionsOk(line, state) {

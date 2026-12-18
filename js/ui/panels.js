@@ -62,10 +62,17 @@ const Panels = {
       html += this.bar(this.shortLabel(sid), Math.round(v), score);
     }
 
+    html += `<button class="op-debug-btn" id="debug-damage-btn">Debug: -20 HP</button>`;
     html += `<canvas id="organ-mini"></canvas>`;
     this.el.innerHTML = html;
     this.el.style.display = 'block';
     this.miniCanvas = document.getElementById('organ-mini');
+    const dbg = document.getElementById('debug-damage-btn');
+    if (dbg) dbg.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetSt = state.organs[id];
+      if (targetSt) targetSt.health = Math.max(0, targetSt.health - 20);
+    });
   },
 
   isOpen() {

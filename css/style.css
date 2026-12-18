@@ -262,3 +262,19 @@ html, body {
   padding: 6px 8px; white-space: pre-wrap;
   max-height: 45%; overflow: auto;
 }
+
+#death-screen {
+  display: none; position: fixed; inset: 0; z-index: 150;
+  background: #1a0f12;
+  flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 24px;
+}
+.death-title { font-size: 28px; font-weight: 800; color: #c94848; letter-spacing: 2px; }
+#death-details { font-size: 13px; color: #b8c2d0; text-align: center; line-height: 1.6; max-width: 320px; }
+.death-buttons { display: flex; flex-direction: column; gap: 10px; width: 220px; margin-top: 12px; }
+
+.op-debug-btn {
+  width: 100%; margin-top: 6px; padding: 4px;
+  background: #5a3030; color: #ffd0d0; border: 1px solid #7a4040;
+  border-radius: 6px; font-size: 10px;
+}

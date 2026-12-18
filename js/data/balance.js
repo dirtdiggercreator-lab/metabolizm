@@ -39,8 +39,8 @@ const BALANCE = {
   muscleFatigueDecayRest: 0.04,
 
   // === Резерв / спасение ===
-  reserveDecayPerTick: 1.0,        // скорость таяния reserve при health=0
-  reserveRestorePerTick: 0.1,
+  reserveDecayPerSec: 10,        // скорость таяния reserve при health=0
+  reserveRestorePerSec: 1,
   repairProgressPerTick: 0.05,
 
   // === Бой ===
