@@ -12,7 +12,17 @@ const Panels = {
     co2: 'inverse', waste: 'inverse'
   },
 
-  init() { this.el = document.getElementById('organ-panel'); },
+  init() {
+    this.el = document.getElementById('organ-panel');
+    if (this.el) {
+      this.el.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;   // Debug-кнопка работает как обычно
+        Scheme.selected = null;
+        this.hide();
+        Scheme.draw();
+      });
+    }
+  },
 
   shortLabel(id) {
     const map = { oxygen:'O₂', glucose:'глюк', co2:'CO₂', water:'вода', amino:'амин', lipids:'липид', glycogen:'глик' };
@@ -21,7 +31,16 @@ const Panels = {
 
   barColor(score) {
     const s = Math.max(0, Math.min(100, score));
-    return `hsl(${Math.round(s * 1.2)}, 70%, 55%)`;
+    // норма — голубой (в стиле игры), при ухудшении — жёлтый/красный
+    if (s >= 70) return '#4fd1c5';
+    if (s >= 40) {
+      const t = (70 - s) / 30;
+      const r = Math.round(79 + (217 - 79) * t);
+      const g = Math.round(209 + (164 - 209) * t);
+      const b = Math.round(197 + (65 - 197) * t);
+      return `rgb(${r},${g},${b})`;
+    }
+    return '#ff6b6b';
   },
 
   barRow(key, label, value, score) {

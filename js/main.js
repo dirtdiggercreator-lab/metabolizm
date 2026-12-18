@@ -68,8 +68,16 @@ window.addEventListener('DOMContentLoaded', () => {
     return Math.max(0, Math.min(100, t * 100));
   }
   function colorOf(score) {
-    const hue = Math.round(score * 1.2);
-    return `hsl(${hue}, 70%, 55%)`;
+    const sc = Math.max(0, Math.min(100, score));
+    if (sc >= 70) return '#4fd1c5';
+    if (sc >= 40) {
+      const t = (70 - sc) / 30;
+      const r = Math.round(79 + (217 - 79) * t);
+      const g = Math.round(209 + (164 - 209) * t);
+      const b = Math.round(197 + (65 - 197) * t);
+      return `rgb(${r},${g},${b})`;
+    }
+    return '#ff6b6b';
   }
   function bar(label, score, text) {
     return `<div class="ind-bar-row"><span class="ind-bar-label">${label}</span>` +

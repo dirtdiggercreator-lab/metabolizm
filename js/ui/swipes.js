@@ -8,10 +8,12 @@ const Swipes = {
       const lx = (sx - Scheme.offsetX) / Scheme.scale;
       const ly = (sy - Scheme.offsetY) / Scheme.scale;
       const id = Scheme.hitTest(lx, ly);
-      if (id) {
+
+      if (id && id !== Scheme.selected) {
         Scheme.selected = id;
         Panels.showOrgan(id, state);
       } else {
+        // повторный тап по выбранному или пустое место — снять выделение
         Scheme.selected = null;
         if (Panels.hide) Panels.hide();
       }
