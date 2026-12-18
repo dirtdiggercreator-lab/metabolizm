@@ -135,3 +135,9 @@ CHAINS.push(
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
     baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' }
 );
+
+CHAINS.push(
+  { id: 'waste_muscles_blood', label: 'Отходы: мышцы → кровь', from: 'muscles', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'waste', amount: 1 }], outputs: [{ substance: 'waste', amount: 1 }],
+    baseRate: 0.06, cap: 0.2, loss: 0, conditions: [], defaultPriority: 'normal' }
+);
