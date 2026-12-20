@@ -174,7 +174,10 @@ window.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.wish;
           const res = Wishes.activate(id, state);
-          if (res.ok) openPanel('wishes');
+          if (res.ok) {
+            panelOverlay.style.display = 'none';
+            if (typeof resumeAfterOverlay === 'function') resumeAfterOverlay();
+          }
         });
       });
     }
