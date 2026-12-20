@@ -159,8 +159,7 @@ window.addEventListener('DOMContentLoaded', () => {
       html = Encyclopedia.renderOrgans(state);
     } else if (kind === 'wishes') {
       title = 'Желания';
-      html = '<div class="panel-section-title">Желания</div>' +
-             '<div style="color:#8b95a5">Панель желаний в разработке.</div>';
+      html = Wishes.render(state);
     } else if (kind === 'records') {
       title = 'Рекорды';
       html = Records.render(started && !state.dead ? state : null);
@@ -169,6 +168,16 @@ window.addEventListener('DOMContentLoaded', () => {
     panelContent.innerHTML = html;
     pauseForOverlay();
     panelOverlay.style.display = 'flex';
+
+    if (kind === 'wishes') {
+      panelContent.querySelectorAll('.wish-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.wish;
+          const res = Wishes.activate(id, state);
+          if (res.ok) openPanel('wishes');
+        });
+      });
+    }
   }
 
   document.querySelectorAll('.bottom-icon-btn').forEach(btn => {
