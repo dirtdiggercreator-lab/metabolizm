@@ -109,9 +109,9 @@ const CHAINS = [
 // === Минимальные линии потребления/поступления (для проверки движка) ===
 CHAINS.push(
   { id: 'food_glucose', label: 'Глюкоза из мира', from: 'world', to: 'blood', type: 'intake',
-    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 0.85, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 0.15, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'water_intake', label: 'Вода из мира', from: 'world', to: 'blood', type: 'intake',
-    inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.05, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'brain_consume', label: 'Мозг: расход O2+глюкоза → CO2', from: 'brain', to: 'brain', type: 'break',
     inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 1 }],
     outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.35, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },

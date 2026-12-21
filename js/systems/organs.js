@@ -45,6 +45,12 @@ const Organs = {
       systemicDamage += depth * 0.4;
     }
 
+    const bloodWater = blood.water || 0;
+    if (bloodWater < SUBSTANCES.water.deficit) {
+      const depth = (SUBSTANCES.water.deficit - bloodWater) / SUBSTANCES.water.deficit;
+      systemicDamage += depth * 0.35;
+    }
+
     // сердце как насос: ниже 80% эффективности — кровоснабжение хуже, бьёт по всем
     const heart = state.organs.heart;
     if (heart) {
