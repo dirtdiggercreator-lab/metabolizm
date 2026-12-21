@@ -80,6 +80,13 @@ const Engine = {
       }
     }
 
+    // режим мозга и этап: множители к потреблению
+    if (line.consumption) {
+      const mm = (BALANCE.brainModeMultipliers && BALANCE.brainModeMultipliers[state.brainMode]) || 1;
+      const sm = (BALANCE.stageDemandMultipliers && BALANCE.stageDemandMultipliers[state.stage]) || 1;
+      rate *= mm * sm;
+    }
+
     const want = rate * dt;
     const flow = Math.min(available, want, line.cap || Infinity);
     if (flow <= 0) return;

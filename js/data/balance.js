@@ -30,13 +30,13 @@ const BALANCE = {
   wearTotalVitalThreshold: 70,     // выше этого — maxWearVital влияет на wearTotal
 
   // === Физиологические ограничения ===
-  stomachEmptyRate: 0.05,          // за тик (0-100)
-  fullnessDecayPerTick: 0.02,
-  sleepinessGainActive: 0.04,
-  sleepinessDecaySleep: 0.2,
-  thirstDecayPerTick: 0.02,
-  muscleFatigueGainActive: 0.05,
-  muscleFatigueDecayRest: 0.04,
+  stomachEmptyRate: 0.50,          // за тик (0-100)
+  fullnessDecayPerTick: 0.15,
+  sleepinessGainActive: 0.12,
+  sleepinessDecaySleep: 0.5,
+  thirstDecayPerTick: 0.08,
+  muscleFatigueGainActive: 0.15,
+  muscleFatigueDecayRest: 0.10,
 
   // === Резерв / спасение ===
   reserveDecayPerSec: 10,        // скорость таяния reserve при health=0

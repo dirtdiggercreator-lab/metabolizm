@@ -114,16 +114,16 @@ CHAINS.push(
     inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.05, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'brain_consume', label: 'Мозг: расход O2+глюкоза → CO2', from: 'brain', to: 'brain', type: 'break',
     inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 1 }],
-    outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.35, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },
+    outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.35, cap: 1, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
   { id: 'muscles_consume', label: 'Мышцы: расход O2+глюкоза → CO2+отходы', from: 'muscles', to: 'muscles', type: 'break',
     inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 1 }],
-    outputs: [{ substance: 'co2', amount: 1 }, { substance: 'waste', amount: 0.2 }], baseRate: 0.30, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },
+    outputs: [{ substance: 'co2', amount: 1 }, { substance: 'waste', amount: 0.2 }], baseRate: 0.30, cap: 1, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
   { id: 'heart_consume', label: 'Сердце: расход O2 → CO2', from: 'heart', to: 'heart', type: 'break',
-    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.30, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.30, cap: 1, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
   { id: 'liver_consume', label: 'Печень: расход O2+глюкоза → CO2', from: 'liver', to: 'liver', type: 'break',
-    inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 0.5 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.20, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [{ substance: 'oxygen', amount: 1 }, { substance: 'glucose', amount: 0.5 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.20, cap: 1, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
   { id: 'kidneys_consume', label: 'Почки: расход O2 → CO2', from: 'kidneys', to: 'kidneys', type: 'break',
-    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.20, cap: 1, loss: 0, conditions: [], defaultPriority: 'normal' }
+    inputs: [{ substance: 'oxygen', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }], baseRate: 0.20, cap: 1, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' }
 );
 
 CHAINS.push(

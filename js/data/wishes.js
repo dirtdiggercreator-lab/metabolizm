@@ -1,5 +1,4 @@
 // wishes.js — справочник желаний.
-// gives: что даёт в кровь; effect: что меняет (brainMode); conditions: когда доступно.
 const WISHES = {
   fish: {
     id: 'fish', label: 'Рыба', icon: '🐟', category: 'food',
@@ -26,10 +25,51 @@ const WISHES = {
     gives: [{ substance: 'sodium', amount: 14 }],
     cooldown: 25, conditions: [{ type: 'stomach', max: 90 }]
   },
+  egg: {
+    id: 'egg', label: 'Яйца', icon: '🥚', category: 'food',
+    gives: [{ substance: 'amino', amount: 12 }, { substance: 'lipids', amount: 8 }, { substance: 'iron', amount: 4 }],
+    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 82 }]
+  },
+  rice: {
+    id: 'rice', label: 'Рис', icon: '🍚', category: 'food',
+    gives: [{ substance: 'glucose', amount: 30 }],
+    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+  },
+  milk: {
+    id: 'milk', label: 'Молоко', icon: '🥛', category: 'food',
+    gives: [{ substance: 'calcium', amount: 12 }, { substance: 'amino', amount: 10 }, { substance: 'water', amount: 6 }],
+    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+  },
+  soup: {
+    id: 'soup', label: 'Суп', icon: '🍲', category: 'food',
+    gives: [{ substance: 'water', amount: 12 }, { substance: 'sodium', amount: 8 }, { substance: 'amino', amount: 6 }],
+    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+  },
+  nuts: {
+    id: 'nuts', label: 'Орехи', icon: '🥜', category: 'food',
+    gives: [{ substance: 'lipids', amount: 12 }, { substance: 'calcium', amount: 8 }, { substance: 'trace', amount: 10 }],
+    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+  },
+  vitamins: {
+    id: 'vitamins', label: 'Витамины', icon: '💊', category: 'food',
+    gives: [{ substance: 'trace', amount: 14 }, { substance: 'calcium', amount: 8 }],
+    cooldown: 30, conditions: [{ type: 'stomach', max: 95 }]
+  },
   water: {
     id: 'water', label: 'Вода', icon: '💧', category: 'drink',
-    gives: [{ substance: 'water', amount: 20 }],
+    gives: [{ substance: 'water', amount: 14 }],
     cooldown: 10, conditions: [{ type: 'thirst', min: 20 }, { type: 'stomach', max: 95 }]
+  },
+  sweetDrink: {
+    id: 'sweetDrink', label: 'Сладкий напиток', icon: '🥤', category: 'drink',
+    gives: [{ substance: 'water', amount: 14 }, { substance: 'glucose', amount: 14 }],
+    cooldown: 12, conditions: [{ type: 'thirst', min: 20 }, { type: 'stomach', max: 95 }]
+  },
+  coffee: {
+    id: 'coffee', label: 'Кофе', icon: '☕', category: 'drink',
+    gives: [{ substance: 'water', amount: 6 }],
+    effect: { brainMode: 'active' },
+    cooldown: 30, conditions: [{ type: 'stomach', max: 95 }]
   },
   breath: {
     id: 'breath', label: 'Глубокий вдох', icon: '🌬', category: 'air',
@@ -52,4 +92,10 @@ const WISHES = {
     conditions: []
   }
 };
-const WISH_ORDER = ['fish','meat','bread','fruits','salt','water','breath','sleep','active','rest'];
+
+const WISH_ORDER = [
+  'fish','meat','bread','fruits','salt','egg','rice','milk','soup','nuts','vitamins',
+  'water','sweetDrink','coffee',
+  'breath',
+  'sleep','active','rest'
+];
