@@ -62,7 +62,9 @@ const CHAINS = [
 
   { id: 'glucose_blood_liver', label: 'Глюкоза: кровь → печень', from: 'blood', to: 'liver', type: 'transport',
     inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
-    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.20, cap: 0.8, loss: 0,
+    conditions: [{ type: 'substrate', substance: 'glucose', min: 65, node: 'blood' }],
+    defaultPriority: 'normal' },
 
   // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
   { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
@@ -110,7 +112,7 @@ const CHAINS = [
 // === Минимальные линии потребления/поступления (для проверки движка) ===
 CHAINS.push(
   { id: 'food_glucose', label: 'Глюкоза из мира', from: 'world', to: 'blood', type: 'intake',
-    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 0.45, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
+    inputs: [], outputs: [{ substance: 'glucose', amount: 1 }], baseRate: 0.5, cap: 1.5, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'water_intake', label: 'Вода из мира', from: 'world', to: 'blood', type: 'intake',
     inputs: [], outputs: [{ substance: 'water', amount: 1 }], baseRate: 0.12, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
   { id: 'brain_consume', label: 'Мозг: расход O2+глюкоза → CO2', from: 'brain', to: 'brain', type: 'break',
@@ -151,7 +153,7 @@ CHAINS.push(
     baseRate: 0.55, cap: 1.2, loss: 0,
     conditions: [
       { type: 'substrate', substance: 'glucose', max: 45, node: 'blood' },
-      { type: 'helper', substance: 'glycogen', max: 10 }
+      { type: 'helper', substance: 'glycogen', max: 10, node: 'liver' }
     ],
     defaultPriority: 'high' },
 
@@ -163,4 +165,15 @@ CHAINS.push(
       { type: 'helper', substance: 'insulin', min: 50, node: 'blood' }
     ],
     defaultPriority: 'low' }
+);
+
+CHAINS.push(
+  { id: 'glucose_liver_blood', label: 'Глюкоза: печень → кровь', from: 'liver', to: 'blood', type: 'transport',
+    inputs: [{ substance: 'glycogen', amount: 1 }], outputs: [{ substance: 'glucose', amount: 2 }],
+    baseRate: 0.5, cap: 1.2, loss: 0,
+    conditions: [
+      { type: 'substrate', substance: 'glucose', max: 55, node: 'blood' },
+      { type: 'helper', substance: 'glycogen', min: 5 }
+    ],
+    defaultPriority: 'high' }
 );
