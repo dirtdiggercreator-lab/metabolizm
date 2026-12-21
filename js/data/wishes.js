@@ -12,12 +12,12 @@ const WISHES = {
   },
   bread: {
     id: 'bread', label: 'Хлеб/каша', icon: '🍞', category: 'food',
-    gives: [{ substance: 'glucose', amount: 24 }],
+    gives: [{ substance: 'glucose', amount: 30 }],
     cooldown: 15, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
   },
   fruits: {
     id: 'fruits', label: 'Фрукты', icon: '🍎', category: 'food',
-    gives: [{ substance: 'glucose', amount: 10 }, { substance: 'trace', amount: 8 }],
+    gives: [{ substance: 'glucose', amount: 15 }, { substance: 'trace', amount: 8 }],
     cooldown: 15, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 88 }]
   },
   salt: {
@@ -32,7 +32,7 @@ const WISHES = {
   },
   rice: {
     id: 'rice', label: 'Рис', icon: '🍚', category: 'food',
-    gives: [{ substance: 'glucose', amount: 30 }],
+    gives: [{ substance: 'glucose', amount: 36 }],
     cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
   },
   milk: {
