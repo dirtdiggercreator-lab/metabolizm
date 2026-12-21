@@ -6,10 +6,20 @@ const Wishes = {
   conditionsOk(wish, state) {
     for (const c of (wish.conditions || [])) {
       switch (c.type) {
-        case 'fullness':
-          if (c.min !== undefined && state.fullness < c.min) return false;
-          if (c.max !== undefined && state.fullness > c.max) return false;
+        case 'fullness': {
+          let blocked = false;
+          if (c.min !== undefined && state.fullness < c.min) blocked = true;
+          if (c.max !== undefined && state.fullness > c.max) blocked = true;
+          if (blocked) {
+            // при реальном голоде (дефицит глюкозы/аминокислот/жиров в крови) едим, несмотря на сытость
+            const b = state.pools.blood;
+            const hungry = (b.glucose < SUBSTANCES.glucose.deficit)
+                        || (b.amino < SUBSTANCES.amino.deficit)
+                        || (b.lipids < SUBSTANCES.lipids.deficit);
+            if (!hungry) return false;
+          }
           break;
+        }
         case 'stomach':
           if (c.min !== undefined && state.stomach < c.min) return false;
           if (c.max !== undefined && state.stomach > c.max) return false;
