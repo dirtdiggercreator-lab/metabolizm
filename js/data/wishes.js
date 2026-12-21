@@ -3,22 +3,22 @@ const WISHES = {
   fish: {
     id: 'fish', label: 'Рыба', icon: '🐟', category: 'food',
     gives: [{ substance: 'lipids', amount: 14 }, { substance: 'amino', amount: 14 }, { substance: 'trace', amount: 8 }],
-    cooldown: 20, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 82 }]
+    cooldown: 20, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   meat: {
     id: 'meat', label: 'Мясо', icon: '🥩', category: 'food',
     gives: [{ substance: 'amino', amount: 18 }, { substance: 'iron', amount: 12 }],
-    cooldown: 20, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 82 }]
+    cooldown: 20, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   bread: {
     id: 'bread', label: 'Хлеб/каша', icon: '🍞', category: 'food',
     gives: [{ substance: 'glucose', amount: 30 }],
-    cooldown: 15, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+    cooldown: 15, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   fruits: {
     id: 'fruits', label: 'Фрукты', icon: '🍎', category: 'food',
     gives: [{ substance: 'glucose', amount: 15 }, { substance: 'trace', amount: 8 }],
-    cooldown: 15, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 88 }]
+    cooldown: 15, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 92 }]
   },
   salt: {
     id: 'salt', label: 'Соль', icon: '🧂', category: 'food',
@@ -28,27 +28,27 @@ const WISHES = {
   egg: {
     id: 'egg', label: 'Яйца', icon: '🥚', category: 'food',
     gives: [{ substance: 'amino', amount: 12 }, { substance: 'lipids', amount: 8 }, { substance: 'iron', amount: 4 }],
-    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 82 }]
+    cooldown: 18, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   rice: {
     id: 'rice', label: 'Рис', icon: '🍚', category: 'food',
     gives: [{ substance: 'glucose', amount: 36 }],
-    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+    cooldown: 18, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   milk: {
     id: 'milk', label: 'Молоко', icon: '🥛', category: 'food',
     gives: [{ substance: 'calcium', amount: 12 }, { substance: 'amino', amount: 10 }, { substance: 'water', amount: 6 }],
-    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+    cooldown: 18, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   soup: {
     id: 'soup', label: 'Суп', icon: '🍲', category: 'food',
     gives: [{ substance: 'water', amount: 12 }, { substance: 'sodium', amount: 8 }, { substance: 'amino', amount: 6 }],
-    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+    cooldown: 18, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   nuts: {
     id: 'nuts', label: 'Орехи', icon: '🥜', category: 'food',
     gives: [{ substance: 'lipids', amount: 12 }, { substance: 'calcium', amount: 8 }, { substance: 'trace', amount: 10 }],
-    cooldown: 18, conditions: [{ type: 'fullness', max: 92 }, { type: 'stomach', max: 85 }]
+    cooldown: 18, conditions: [{ type: 'fullness', max: 95 }, { type: 'stomach', max: 90 }]
   },
   vitamins: {
     id: 'vitamins', label: 'Витамины', icon: '💊', category: 'food',

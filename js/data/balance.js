@@ -30,8 +30,8 @@ const BALANCE = {
   wearTotalVitalThreshold: 70,     // выше этого — maxWearVital влияет на wearTotal
 
   // === Физиологические ограничения ===
-  stomachEmptyRate: 0.50,          // за тик (0-100)
-  fullnessDecayPerTick: 0.15,
+  stomachEmptyRate: 0.80,          // за тик (0-100)
+  fullnessDecayPerTick: 0.25,
   sleepinessGainActive: 0.12,
   sleepinessDecaySleep: 0.5,
   thirstDecayPerTick: 0.08,

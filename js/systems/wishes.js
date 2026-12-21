@@ -6,20 +6,10 @@ const Wishes = {
   conditionsOk(wish, state) {
     for (const c of (wish.conditions || [])) {
       switch (c.type) {
-        case 'fullness': {
-          let blocked = false;
-          if (c.min !== undefined && state.fullness < c.min) blocked = true;
-          if (c.max !== undefined && state.fullness > c.max) blocked = true;
-          if (blocked) {
-            // при реальном голоде (дефицит глюкозы/аминокислот/жиров в крови) едим, несмотря на сытость
-            const b = state.pools.blood;
-            const hungry = (b.glucose < SUBSTANCES.glucose.deficit)
-                        || (b.amino < SUBSTANCES.amino.deficit)
-                        || (b.lipids < SUBSTANCES.lipids.deficit);
-            if (!hungry) return false;
-          }
+        case 'fullness':
+          if (c.min !== undefined && state.fullness < c.min) return false;
+          if (c.max !== undefined && state.fullness > c.max) return false;
           break;
-        }
         case 'stomach':
           if (c.min !== undefined && state.stomach < c.min) return false;
           if (c.max !== undefined && state.stomach > c.max) return false;
@@ -74,12 +64,12 @@ const Wishes = {
 
     // еда/питьё набивают желудок и сытость
     if (w.category === 'food') {
-      state.stomach = this._clamp(state.stomach + 22, 0, 100);
-      state.fullness = this._clamp(state.fullness + 18, 0, 100);
+      state.stomach = this._clamp(state.stomach + 10, 0, 100);
+      state.fullness = this._clamp(state.fullness + 8, 0, 100);
     }
     if (w.category === 'drink') {
-      state.stomach = this._clamp(state.stomach + 10, 0, 100);
-      state.thirst = this._clamp(state.thirst - 25, 0, 100);
+      state.stomach = this._clamp(state.stomach + 5, 0, 100);
+      state.thirst = this._clamp(state.thirst - 30, 0, 100);
     }
 
     // эффект на режим мозга

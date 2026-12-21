@@ -3,6 +3,7 @@ const State = {
   create() {
     const pools = {};
     pools.world = {};
+    pools.fat = { fat: BALANCE.startFatStore };
 
     pools.blood = {};
     for (const id in SUBSTANCES) pools.blood[id] = SUBSTANCES[id].startValue;

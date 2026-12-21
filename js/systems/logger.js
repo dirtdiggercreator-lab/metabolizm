@@ -55,7 +55,7 @@ const Logger = {
       `отх=${f(s.waste)} амин=${f(s.amino)} жел=${f(s.iron)} ` +
       `инс=${f(s.insulin)} глк=${f(s.glucagon)} ` +
       `пульс=${ind.pulse} АД=${ind.pressure} t=${ind.temperature} SpO2=${ind.spo2} дых=${ind.respiration} ` +
-      `жир=${state.fatStore} тонус=${state.tone} желуд=${Math.round(state.stomach)} сыт=${Math.round(state.fullness)} изн=${(state.wearTotal||0).toFixed(1)} hp(бр/ср/лг)=${Math.round(state.organs.brain.health)}/${Math.round(state.organs.heart.health)}/${Math.round(state.organs.lungs.health)} ` +
+      `жир=${(state.pools.fat && state.pools.fat.fat || 0).toFixed(0)} тонус=${state.tone} желуд=${Math.round(state.stomach)} сыт=${Math.round(state.fullness)} изн=${(state.wearTotal||0).toFixed(1)} hp(бр/ср/лг)=${Math.round(state.organs.brain.health)}/${Math.round(state.organs.heart.health)}/${Math.round(state.organs.lungs.health)} ` +
       `сигн=[${sig}]`
     );
   },
