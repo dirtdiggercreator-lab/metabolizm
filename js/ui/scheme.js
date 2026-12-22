@@ -415,20 +415,32 @@ const Scheme = {
         break;
       }
       case 'liver': {
-        ctx.moveTo(...P(0.08, 0.30));
-        ctx.bezierCurveTo(...P(0.35, 0.05), ...P(0.70, 0.05), ...P(0.94, 0.22));
-        ctx.bezierCurveTo(...P(0.99, 0.42), ...P(0.88, 0.70), ...P(0.66, 0.82));
-        ctx.bezierCurveTo(...P(0.45, 0.92), ...P(0.18, 0.84), ...P(0.10, 0.62));
-        ctx.bezierCurveTo(...P(0.05, 0.48), ...P(0.04, 0.38), ...P(0.08, 0.30));
+        // двудольчатая: левая доля (крупнее) + правая доля + перемычка
+        // левая доля
+        ctx.moveTo(...P(0.06, 0.34));
+        ctx.bezierCurveTo(...P(0.22, 0.08), ...P(0.46, 0.06), ...P(0.58, 0.22));
+        ctx.bezierCurveTo(...P(0.66, 0.36), ...P(0.64, 0.62), ...P(0.52, 0.82));
+        ctx.bezierCurveTo(...P(0.38, 0.96), ...P(0.14, 0.88), ...P(0.08, 0.62));
+        ctx.bezierCurveTo(...P(0.04, 0.50), ...P(0.03, 0.40), ...P(0.06, 0.34));
+        ctx.closePath();
+        // правая доля
+        ctx.moveTo(...P(0.66, 0.28));
+        ctx.bezierCurveTo(...P(0.78, 0.12), ...P(0.94, 0.18), ...P(0.96, 0.38));
+        ctx.bezierCurveTo(...P(0.98, 0.58), ...P(0.90, 0.78), ...P(0.76, 0.84));
+        ctx.bezierCurveTo(...P(0.68, 0.86), ...P(0.62, 0.76), ...P(0.62, 0.62));
+        ctx.bezierCurveTo(...P(0.62, 0.48), ...P(0.64, 0.36), ...P(0.66, 0.28));
         ctx.closePath();
         break;
       }
       case 'stomach': {
-        ctx.moveTo(...P(0.30, 0.08));
-        ctx.bezierCurveTo(...P(0.58, 0.02), ...P(0.88, 0.16), ...P(0.92, 0.42));
-        ctx.bezierCurveTo(...P(0.95, 0.68), ...P(0.72, 0.88), ...P(0.48, 0.94));
-        ctx.bezierCurveTo(...P(0.22, 0.98), ...P(0.08, 0.82), ...P(0.14, 0.60));
-        ctx.bezierCurveTo(...P(0.18, 0.42), ...P(0.16, 0.20), ...P(0.30, 0.08));
+        // C-образный желудок
+        ctx.moveTo(...P(0.34, 0.10));
+        ctx.bezierCurveTo(...P(0.62, 0.00), ...P(0.92, 0.14), ...P(0.94, 0.42));
+        ctx.bezierCurveTo(...P(0.96, 0.68), ...P(0.74, 0.90), ...P(0.48, 0.96));
+        ctx.bezierCurveTo(...P(0.34, 0.98), ...P(0.24, 0.86), ...P(0.24, 0.70));
+        ctx.bezierCurveTo(...P(0.24, 0.56), ...P(0.32, 0.48), ...P(0.44, 0.52));
+        ctx.bezierCurveTo(...P(0.56, 0.56), ...P(0.64, 0.44), ...P(0.62, 0.32));
+        ctx.bezierCurveTo(...P(0.60, 0.20), ...P(0.48, 0.14), ...P(0.34, 0.10));
         ctx.closePath();
         break;
       }
@@ -452,15 +464,16 @@ const Scheme = {
         break;
       }
       case 'adrenals': {
-        ctx.moveTo(...P(0.15, 0.55));
-        ctx.bezierCurveTo(...P(0.30, 0.10), ...P(0.60, 0.05), ...P(0.82, 0.25));
-        ctx.bezierCurveTo(...P(0.94, 0.36), ...P(0.92, 0.52), ...P(0.80, 0.50));
-        ctx.bezierCurveTo(...P(0.62, 0.42), ...P(0.44, 0.45), ...P(0.32, 0.62));
-        ctx.bezierCurveTo(...P(0.26, 0.72), ...P(0.12, 0.70), ...P(0.15, 0.55));
+        // капля
+        ctx.moveTo(...P(0.50, 0.00));
+        ctx.bezierCurveTo(...P(0.78, 0.28), ...P(0.94, 0.58), ...P(0.86, 0.82));
+        ctx.bezierCurveTo(...P(0.78, 1.02), ...P(0.22, 1.02), ...P(0.14, 0.82));
+        ctx.bezierCurveTo(...P(0.06, 0.58), ...P(0.22, 0.28), ...P(0.50, 0.00));
         ctx.closePath();
         break;
       }
       case 'kidneys': {
+        // боб (ворота слева/справа)
         ctx.moveTo(...P(0.56, 0.04));
         ctx.bezierCurveTo(...P(0.90, 0.08), ...P(1.00, 0.34), ...P(0.90, 0.56));
         ctx.bezierCurveTo(...P(0.82, 0.72), ...P(0.62, 0.98), ...P(0.42, 0.94));
@@ -470,6 +483,7 @@ const Scheme = {
         break;
       }
       case 'thyroid': {
+        // бабочка: две доли + перемычка
         ctx.moveTo(...P(0.44, 0.46));
         ctx.bezierCurveTo(...P(0.36, 0.12), ...P(0.04, 0.10), ...P(0.08, 0.42));
         ctx.bezierCurveTo(...P(0.10, 0.70), ...P(0.32, 0.92), ...P(0.46, 0.64));
@@ -485,6 +499,7 @@ const Scheme = {
         break;
       }
       case 'intestines': {
+        // клубок: скруглённый контур (петли внутри)
         ctx.moveTo(...P(0.18, 0.08));
         ctx.bezierCurveTo(...P(0.48, 0.00), ...P(0.82, 0.04), ...P(0.90, 0.26));
         ctx.bezierCurveTo(...P(0.98, 0.48), ...P(0.96, 0.78), ...P(0.78, 0.92));
@@ -504,12 +519,64 @@ const Scheme = {
     }
   },
 
+  drawOrganExternal(ctx, id, x, y, w, h, color) {
+    // Внешние детали, не обрезанные clip: сосуды сердца, трахея лёгких, мочеточники почек.
+    const W = w, H = h;
+    const P = (ax, ay) => [x + W * ax, y + H * ay];
+    ctx.save();
+    ctx.strokeStyle = this.hexToRgba(color, 0.85);
+    ctx.lineWidth = this.S(2.2);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (id === 'heart') {
+      // аорта / лёгочные сосуды сверху
+      ctx.beginPath();
+      ctx.moveTo(...P(0.40, 0.16));
+      ctx.bezierCurveTo(...P(0.36, 0.02), ...P(0.30, 0.02), ...P(0.26, 0.10));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...P(0.54, 0.14));
+      ctx.bezierCurveTo(...P(0.60, 0.00), ...P(0.68, 0.02), ...P(0.72, 0.12));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...P(0.46, 0.18));
+      ctx.bezierCurveTo(...P(0.48, 0.04), ...P(0.52, 0.04), ...P(0.54, 0.14));
+      ctx.stroke();
+    } else if (id === 'lungs') {
+      // трахея сверху
+      ctx.beginPath();
+      ctx.moveTo(...P(0.50, 0.00));
+      ctx.lineTo(...P(0.50, 0.10));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...P(0.46, 0.10));
+      ctx.lineTo(...P(0.36, 0.18));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...P(0.54, 0.10));
+      ctx.lineTo(...P(0.64, 0.18));
+      ctx.stroke();
+    } else if (id === 'kidneys') {
+      // мочеточники сверху
+      ctx.beginPath();
+      ctx.moveTo(...P(0.52, 0.06));
+      ctx.bezierCurveTo(...P(0.48, 0.00), ...P(0.46, 0.00), ...P(0.44, 0.04));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...P(0.58, 0.06));
+      ctx.bezierCurveTo(...P(0.62, 0.00), ...P(0.64, 0.00), ...P(0.66, 0.04));
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+
   drawOrganDetails(ctx, id, x, y, w, h) {
     const W = w, H = h;
     const P = (ax, ay) => [x + W * ax, y + H * ay];
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.24)';
     ctx.lineWidth = this.S(1);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -533,7 +600,7 @@ const Scheme = {
       }
       case 'lungs': {
         ctx.beginPath();
-        ctx.moveTo(...P(0.50,0.08));
+        ctx.moveTo(...P(0.50,0.10));
         ctx.lineTo(...P(0.44,0.42));
         ctx.stroke();
         curve([0.44,0.42],[0.30,0.54],[0.28,0.70]);
@@ -550,24 +617,27 @@ const Scheme = {
         break;
       }
       case 'liver': {
-        curve([0.12,0.45],[0.45,0.50],[0.86,0.50]);
-        curve([0.44,0.18],[0.48,0.48],[0.44,0.82]);
-        curve([0.30,0.30],[0.32,0.50],[0.28,0.70]);
-        curve([0.66,0.26],[0.70,0.46],[0.66,0.68]);
+        // дольки/прожилки в обеих долях
+        curve([0.12,0.45],[0.30,0.50],[0.46,0.50]);
+        curve([0.30,0.30],[0.34,0.50],[0.28,0.72]);
+        curve([0.70,0.40],[0.80,0.44],[0.90,0.44]);
+        curve([0.76,0.28],[0.80,0.48],[0.76,0.70]);
         break;
       }
       case 'stomach': {
-        curve([0.30,0.24],[0.72,0.46],[0.46,0.80]);
-        curve([0.36,0.36],[0.56,0.48],[0.44,0.64]);
-        curve([0.48,0.28],[0.64,0.42],[0.58,0.60]);
+        // складки по C-образной
+        curve([0.40,0.20],[0.70,0.40],[0.56,0.80]);
+        curve([0.48,0.30],[0.64,0.44],[0.56,0.66]);
         break;
       }
       case 'gallbladder': {
-        curve([0.50,0.20],[0.44,0.50],[0.52,0.82]);
-        curve([0.38,0.40],[0.44,0.52],[0.40,0.64]);
+        // продольные складки
+        curve([0.46,0.18],[0.40,0.50],[0.48,0.84]);
+        curve([0.58,0.20],[0.52,0.50],[0.58,0.82]);
         break;
       }
       case 'pancreas': {
+        // проток
         curve([0.08,0.52],[0.50,0.35],[0.92,0.58]);
         curve([0.30,0.50],[0.36,0.62],[0.42,0.50]);
         curve([0.58,0.46],[0.64,0.60],[0.70,0.48]);
@@ -575,53 +645,36 @@ const Scheme = {
         break;
       }
       case 'adrenals': {
-        curve([0.26,0.42],[0.46,0.20],[0.66,0.30]);
-        curve([0.36,0.54],[0.50,0.36],[0.64,0.44]);
+        curve([0.50,0.20],[0.56,0.50],[0.50,0.78]);
         break;
       }
       case 'kidneys': {
-        curve([0.55,0.32],[0.74,0.50],[0.55,0.68]);
-        curve([0.55,0.40],[0.66,0.50],[0.55,0.60]);
-        curve([0.42,0.30],[0.34,0.46],[0.40,0.62]);
+        // ворота
+        curve([0.50,0.34],[0.68,0.50],[0.50,0.66]);
+        curve([0.50,0.42],[0.60,0.50],[0.50,0.58]);
         break;
       }
       case 'intestines': {
-        ctx.lineWidth = this.S(1.6);
-        ctx.beginPath();
-        ctx.moveTo(...P(0.16,0.20));
-        ctx.lineTo(...P(0.84,0.20));
-        ctx.quadraticCurveTo(...P(0.88,0.20), ...P(0.88,0.30));
-        ctx.lineTo(...P(0.88,0.68));
-        ctx.quadraticCurveTo(...P(0.88,0.82), ...P(0.74,0.82));
-        ctx.lineTo(...P(0.26,0.82));
-        ctx.quadraticCurveTo(...P(0.12,0.82), ...P(0.12,0.68));
-        ctx.lineTo(...P(0.12,0.30));
-        ctx.quadraticCurveTo(...P(0.12,0.20), ...P(0.16,0.20));
-        ctx.stroke();
-
-        ctx.lineWidth = this.S(1);
-        for (const ry of [0.34, 0.46, 0.58, 0.70]) {
-          ctx.beginPath();
-          ctx.moveTo(...P(0.22, ry));
-          for (let i = 0; i < 4; i++) {
-            const ax = 0.22 + (i + 1) * 0.14;
-            const bx = 0.22 + (i + 0.5) * 0.14;
-            ctx.quadraticCurveTo(...P(bx, ry + (i % 2 ? 0.06 : -0.06)), ...P(ax, ry));
-          }
-          ctx.stroke();
-        }
+        // клубок петель
+        ctx.lineWidth = this.S(1.4);
+        const loops = [
+          [[0.18,0.22],[0.34,0.10],[0.44,0.24]],
+          [[0.44,0.24],[0.56,0.10],[0.68,0.22]],
+          [[0.68,0.22],[0.82,0.14],[0.86,0.30]],
+          [[0.18,0.40],[0.32,0.30],[0.40,0.44]],
+          [[0.40,0.44],[0.52,0.32],[0.64,0.44]],
+          [[0.64,0.44],[0.78,0.34],[0.84,0.48]],
+          [[0.20,0.58],[0.34,0.50],[0.44,0.62]],
+          [[0.44,0.62],[0.56,0.50],[0.68,0.62]],
+          [[0.68,0.62],[0.80,0.52],[0.82,0.66]],
+          [[0.24,0.76],[0.38,0.68],[0.50,0.78]],
+          [[0.50,0.78],[0.62,0.68],[0.74,0.78]]
+        ];
+        for (const l of loops) curve(l[0], l[1], l[2]);
         break;
       }
     }
     ctx.restore();
-  },
-
-  hexToRgba(hex, a) {
-    const h = hex.replace('#', '');
-    const r = parseInt(h.substring(0, 2), 16);
-    const g = parseInt(h.substring(2, 4), 16);
-    const b = parseInt(h.substring(4, 6), 16);
-    return `rgba(${r},${g},${b},${a})`;
   },
 
   drawOrgan(ctx, sh, health, selected) {
@@ -750,6 +803,8 @@ const Scheme = {
     ctx.shadowBlur = 8 + 14 * level;
     ctx.fill();
     ctx.shadowBlur = 0;
+
+    this.drawOrganExternal(ctx, id, x, y, sw, sh, color);
 
     ctx.save();
     ctx.clip();
