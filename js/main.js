@@ -220,6 +220,26 @@ window.addEventListener('DOMContentLoaded', () => {
     return html;
   }
 
+  function buildDeathChain(s) {
+    const hist = (s.history || []).slice(-12);
+    if (!hist.length) return '';
+    const icons = { signal: '⚠', organ: '🩹', event: '📝' };
+    let html = '<div class="death-chain-title">Что привело к этому</div><div class="death-chain">';
+    for (const h of hist) {
+      const ic = icons[h.kind] || '·';
+      html += `<div class="death-chain-item"><span class="dc-t">t=${h.t}с</span> ${ic} ${h.text}</div>`;
+    }
+    html += '</div>';
+    const tips = {
+      brain: 'Следи за кислородом и глюкозой: мозг страдает первым. Глубокий вдох при одышке, хлеб/рис при голоде.',
+      heart: 'Сердце — насос. Его HP падает от дефицита кислорода/износа. Следи за SpO2 и пульсом.',
+      lungs: 'Лёгкие зависят от кислорода в крови и железа. При одышке — глубокий вдох и покой.',
+      kidneys: 'Почки страдают от обезвоживания и отходов. Пей воду, следи за давлением.'
+    };
+    if (tips[s.deathCause]) html += `<div class="death-tip">Совет: ${tips[s.deathCause]}</div>`;
+    return html;
+  }
+
   function showDeath(s) {
     if (deathShown) return;
     deathShown = true;
