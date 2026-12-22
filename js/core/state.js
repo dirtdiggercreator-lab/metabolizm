@@ -62,9 +62,16 @@ const State = {
       traitMods: {},
       habits: {},
       habitBlocked: {},
-      origin: null
+      origin: null,
+      history: []
     };
   },
 
-  ageYears(state) { return state.elapsedSeconds / BALANCE.secondsPerGameYear; }
+  ageYears(state) { return state.elapsedSeconds / BALANCE.secondsPerGameYear; },
+
+  pushHistory(state, kind, text) {
+    if (!state.history) state.history = [];
+    state.history.push({ t: Math.round(state.elapsedSeconds), kind, text });
+    if (state.history.length > 60) state.history.shift();
+  }
 };

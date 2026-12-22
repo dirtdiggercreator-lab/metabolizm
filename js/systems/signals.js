@@ -13,6 +13,19 @@ const Signals = {
       }
       if (active > 0) out.push({ symptomId: id, label: sym.label, severity });
     }
+    const prevIds = new Set((state.signals || []).map(x => x.symptomId));
+    const newIds = new Set(out.map(x => x.symptomId));
+    for (const s2 of out) {
+      if (!prevIds.has(s2.symptomId) && State.pushHistory) {
+        State.pushHistory(state, 'signal', 'сигнал: ' + s2.label);
+      }
+    }
+    for (const pid of prevIds) {
+      if (!newIds.has(pid) && State.pushHistory) {
+        const lbl = SYMPTOMS[pid] ? SYMPTOMS[pid].label : pid;
+        State.pushHistory(state, 'signal', 'снято: ' + lbl);
+      }
+    }
     state.signals = out;
   },
 

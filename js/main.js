@@ -156,7 +156,7 @@ window.addEventListener('DOMContentLoaded', () => {
       html = '<div class="panel-section-title">Кровь</div>' + Analyses.renderTab(state, 'blood');
     } else if (kind === 'encyclopedia') {
       title = 'Энциклопедия';
-      html = Encyclopedia.renderOrgans(state);
+      html = Encyclopedia.render(state);
     } else if (kind === 'wishes') {
       title = 'Желания';
       html = Wishes.render(state);
@@ -200,12 +200,31 @@ window.addEventListener('DOMContentLoaded', () => {
   const deathRecords = document.getElementById('death-records');
   let deathShown = false;
 
+  function buildDeathChain(s) {
+    const hist = (s.history || []).slice(-12);
+    if (!hist.length) return '';
+    const icons = { signal: '⚠', organ: '🩹', event: '📝' };
+    let html = '<div class="death-chain-title">Что привело к этому</div><div class="death-chain">';
+    for (const h of hist) {
+      const ic = icons[h.kind] || '·';
+      html += `<div class="death-chain-item"><span class="dc-t">t=${h.t}с</span> ${ic} ${h.text}</div>`;
+    }
+    html += '</div>';
+    const tips = {
+      brain: 'Следи за кислородом и глюкозой: мозг страдает первым. Глубокий вдох при одышке, хлеб/рис при голоде.',
+      heart: 'Сердце — насос. Его HP падает от дефицита кислорода/износа. Следи за SpO2 и пульсом.',
+      lungs: 'Лёгкие зависят от кислорода в крови и железа. При одышке — глубокий вдох и покой.',
+      kidneys: 'Почки страдают от обезвоживания и отходов. Пей воду, следи за давлением.'
+    };
+    if (tips[s.deathCause]) html += `<div class="death-tip">Совет: ${tips[s.deathCause]}</div>`;
+    return html;
+  }
+
   function showDeath(s) {
     if (deathShown) return;
     deathShown = true;
     Loop.setPaused(true);
-    syncPauseBtn();
-    syncSpeedBtns();
+    if (pauseBtn) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
     Records.add(Records.fromState(s));
     Save.clear();
     if (deathDetails) {
@@ -219,7 +238,8 @@ window.addEventListener('DOMContentLoaded', () => {
       deathDetails.innerHTML =
         `<div>Причина: <b>${causeMap[s.deathCause] || s.deathCause}</b></div>` +
         `<div>Возраст: ${years} г (${sec} с) · этап: ${stageLabel}</div>` +
-        `<div>Общий износ: ${(s.wearTotal || 0).toFixed(1)}%</div>`;
+        `<div>Общий износ: ${(s.wearTotal || 0).toFixed(1)}%</div>` +
+        buildDeathChain(s);
     }
     if (deathScreen) deathScreen.style.display = 'flex';
   }

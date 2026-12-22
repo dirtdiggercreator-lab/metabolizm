@@ -163,6 +163,7 @@ const Events = {
         }
       }
     }
+    if (State.pushHistory) State.pushHistory(state, 'event', choice.label);
     if (typeof Logger !== 'undefined' && Logger.log) {
       Logger.log('СОБЫТИЕ: ' + ev.id + ' -> ' + choice.label + (forced ? ' (принудительно)' : ''));
     }

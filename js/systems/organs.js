@@ -71,7 +71,15 @@ const Organs = {
       if (id === 'brain' && dmgRate > 0) dmgRate *= 1.5;
 
       if (dmgRate > 0) {
+        const before = st.health;
         st.health = Math.max(0, st.health - dmgRate * dt);
+        if (State.pushHistory) {
+          for (const th of [70, 40, 20, 10]) {
+            if (before >= th && st.health < th) {
+              State.pushHistory(state, 'organ', ORGANS[id].label + ': HP ' + Math.round(st.health));
+            }
+          }
+        }
       }
     }
   },
