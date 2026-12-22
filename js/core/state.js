@@ -57,7 +57,12 @@ const State = {
       thirst: BALANCE.startThirst,
       muscleFatigue: BALANCE.startMuscleFatigue,
       criticalPause: false,
-      flags: {}
+      flags: {},
+      traits: [],
+      traitMods: {},
+      habits: {},
+      habitBlocked: {},
+      origin: null
     };
   },
 

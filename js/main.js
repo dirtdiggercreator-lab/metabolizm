@@ -239,6 +239,49 @@ window.addEventListener('DOMContentLoaded', () => {
     openPanel('records');
   });
 
+
+  // --- интро при рождении ---
+  const introOverlay = document.getElementById('intro-overlay');
+  const introText = document.getElementById('intro-text');
+  const introButtons = document.getElementById('intro-buttons');
+
+  function showIntro(cb) {
+    const origin = INTRO_ORIGINS[Math.floor(Math.random() * INTRO_ORIGINS.length)];
+    state.origin = origin.id;
+    introText.textContent = origin.text;
+    introButtons.innerHTML = '';
+
+    // применить стартовые модификаторы места рождения
+    const blood = state.pools.blood;
+    for (const k in (origin.mods || {})) {
+      const v = origin.mods[k];
+      if (k === 'reserveMult') {
+        for (const id in state.organs) {
+          if (state.organs[id].reserve > 0) state.organs[id].reserve *= v;
+        }
+      } else if (k.endsWith('Health')) {
+        const organ = k.replace('Health', '');
+        if (state.organs[organ]) state.organs[organ].health += v;
+      } else if (k === 'muscleFatigue') {
+        state.muscleFatigue = Math.max(0, state.muscleFatigue + v);
+      } else if (k === 'fullness') {
+        state.fullness = Math.max(0, Math.min(100, state.fullness + v));
+      } else if (blood[k] !== undefined) {
+        blood[k] = Math.max(0, Math.min(100, blood[k] + v));
+      }
+    }
+
+    const btn = document.createElement('button');
+    btn.className = 'menu-btn primary';
+    btn.textContent = 'Сделать первый вдох';
+    btn.addEventListener('click', () => {
+      introOverlay.style.display = 'none';
+      cb();
+    });
+    introButtons.appendChild(btn);
+    introOverlay.style.display = 'flex';
+  }
+
   // --- игровой цикл ---
   let n = 0;
   let started = false;
@@ -294,7 +337,20 @@ window.addEventListener('DOMContentLoaded', () => {
   if (menuNew) menuNew.addEventListener('click', () => {
     Save.clear();
     if (menu) menu.style.display = 'none';
-    startGame();
+    TraitSystem.roll(state);
+    if (state.traitMods && state.traitMods.reserveMult) {
+      for (const id in state.organs) {
+        if (state.organs[id].reserve > 0) {
+          state.organs[id].reserve *= state.traitMods.reserveMult;
+        }
+      }
+    }
+    if (!state.habits) state.habits = {};
+    if (!state.habitBlocked) state.habitBlocked = {};
+    showIntro(() => {
+      startGame();
+      Events.init(state);
+    });
   });
 
   if (menuContinue) menuContinue.addEventListener('click', () => {

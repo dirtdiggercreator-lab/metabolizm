@@ -87,6 +87,13 @@ const Engine = {
       rate *= mm * sm;
     }
 
+    // черта «Быстрый метаболизм»: расход глюкозы выше
+    if (state.traitMods && state.traitMods.glucoseBurn && line.inputs) {
+      for (const inp of line.inputs) {
+        if (inp.substance === 'glucose') { rate *= state.traitMods.glucoseBurn; break; }
+      }
+    }
+
     const want = rate * dt;
     const flow = Math.min(available, want, line.cap || Infinity);
     if (flow <= 0) return;

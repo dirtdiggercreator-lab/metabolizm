@@ -390,3 +390,27 @@ html, body {
 .wish-icon { font-size: 16px; line-height: 1; }
 .wish-label { font-size: 11px; color: #e6f4ff; }
 .wish-status { font-size: 9px; color: #8fb4d4; font-weight: 500; }
+
+#event-overlay, #intro-overlay {
+  display: none; position: fixed; inset: 0; z-index: 250;
+  background: radial-gradient(ellipse at 50% 30%, rgba(16,40,66,0.95), rgba(3,8,14,0.97));
+  align-items: center; justify-content: center; padding: 16px;
+}
+.event-card, .intro-card {
+  width: 100%; max-width: 340px;
+  background: rgba(8,20,34,0.9);
+  border: 1px solid rgba(90,180,255,0.35);
+  border-radius: 14px; padding: 16px;
+  box-shadow: 0 0 24px rgba(50,150,255,0.3);
+}
+#event-title, .intro-title {
+  font-size: 13px; font-weight: 700; color: #7fb2d8;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+}
+#event-text, #intro-text {
+  font-size: 14px; line-height: 1.5; color: #e3f3ff; margin-bottom: 14px;
+}
+#event-buttons, #intro-buttons {
+  display: flex; flex-direction: column; gap: 8px;
+}
+#event-buttons .menu-btn, #intro-buttons .menu-btn { height: 46px; font-size: 14px; }

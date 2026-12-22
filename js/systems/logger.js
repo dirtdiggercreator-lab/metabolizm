@@ -43,6 +43,11 @@ const Logger = {
     if (typeof this.onVisibilityChange === 'function') this.onVisibilityChange(this.visible);
   },
 
+  logTraits(state) {
+    const t = (state.traits || []).map(id => (TRAITS[id] ? TRAITS[id].label : id)).join(', ');
+    this.log('ЧЕРТЫ: ' + t);
+  },
+
   snapshot(state) {
     const s = state.substances;
     const ind = state.indicators;
