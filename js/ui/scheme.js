@@ -10,19 +10,19 @@ const Scheme = {
 
   shapes: [
     { id: 'brain',       x: 166.5, y: 52.5,  w: 67,  h: 50 },
-    { id: 'thyroid',     x: 173,   y: 127,   w: 54,  h: 22 },
-    { id: 'lungs',       x: 114.5, y: 189,   w: 83,  h: 112 },
-    { id: 'lungs',       x: 202.5, y: 189,   w: 83,  h: 112 },
+    { id: 'thyroid',     x: 178,   y: 126,   w: 44,  h: 20 },
+    { id: 'lungs',       x: 111.5, y: 189,   w: 83,  h: 112 },
+    { id: 'lungs',       x: 205.5, y: 189,   w: 83,  h: 112 },
     { id: 'heart',       x: 168.5, y: 228.5, w: 63,  h: 67 },
-    { id: 'liver',       x: 98.5,  y: 302.5, w: 107, h: 65 },
-    { id: 'stomach',     x: 219.5, y: 310.5, w: 81,  h: 63 },
-    { id: 'gallbladder', x: 93,    y: 364.5, w: 52,  h: 25 },
-    { id: 'pancreas',    x: 153.5, y: 378.5, w: 87,  h: 25 },
-    { id: 'adrenals',    x: 107,   y: 403,   w: 52,  h: 22 },
-    { id: 'adrenals',    x: 241,   y: 403,   w: 52,  h: 22 },
-    { id: 'kidneys',     x: 109.5, y: 425,   w: 47,  h: 56 },
-    { id: 'kidneys',     x: 243.5, y: 425,   w: 47,  h: 56 },
-    { id: 'intestines',  x: 110.5, y: 475.5, w: 179, h: 119 }
+    { id: 'liver',       x: 104,   y: 304,   w: 100, h: 64 },
+    { id: 'stomach',     x: 210,   y: 306,   w: 84,  h: 66 },
+    { id: 'gallbladder', x: 108,   y: 370,   w: 36,  h: 18 },
+    { id: 'pancreas',    x: 150,   y: 386,   w: 92,  h: 20 },
+    { id: 'adrenals',    x: 118,   y: 416,   w: 26,  h: 12 },
+    { id: 'adrenals',    x: 256,   y: 416,   w: 26,  h: 12 },
+    { id: 'kidneys',     x: 108,   y: 430,   w: 46,  h: 54 },
+    { id: 'kidneys',     x: 246,   y: 430,   w: 46,  h: 54 },
+    { id: 'intestines',  x: 116,   y: 490,   w: 168, h: 104 }
   ],
 
   bodyPts: [
@@ -415,32 +415,25 @@ const Scheme = {
         break;
       }
       case 'liver': {
-        // двудольчатая: левая доля (крупнее) + правая доля + перемычка
-        // левая доля
-        ctx.moveTo(...P(0.06, 0.34));
-        ctx.bezierCurveTo(...P(0.22, 0.08), ...P(0.46, 0.06), ...P(0.58, 0.22));
-        ctx.bezierCurveTo(...P(0.66, 0.36), ...P(0.64, 0.62), ...P(0.52, 0.82));
-        ctx.bezierCurveTo(...P(0.38, 0.96), ...P(0.14, 0.88), ...P(0.08, 0.62));
-        ctx.bezierCurveTo(...P(0.04, 0.50), ...P(0.03, 0.40), ...P(0.06, 0.34));
-        ctx.closePath();
-        // правая доля
-        ctx.moveTo(...P(0.66, 0.28));
-        ctx.bezierCurveTo(...P(0.78, 0.12), ...P(0.94, 0.18), ...P(0.96, 0.38));
-        ctx.bezierCurveTo(...P(0.98, 0.58), ...P(0.90, 0.78), ...P(0.76, 0.84));
-        ctx.bezierCurveTo(...P(0.68, 0.86), ...P(0.62, 0.76), ...P(0.62, 0.62));
-        ctx.bezierCurveTo(...P(0.62, 0.48), ...P(0.64, 0.36), ...P(0.66, 0.28));
+        ctx.moveTo(...P(0.04, 0.42));
+        ctx.bezierCurveTo(...P(0.10, 0.12), ...P(0.34, 0.02), ...P(0.58, 0.10));
+        ctx.bezierCurveTo(...P(0.74, 0.15), ...P(0.90, 0.14), ...P(0.96, 0.34));
+        ctx.bezierCurveTo(...P(0.98, 0.50), ...P(0.88, 0.68), ...P(0.74, 0.78));
+        ctx.bezierCurveTo(...P(0.66, 0.84), ...P(0.62, 0.94), ...P(0.56, 0.90));
+        ctx.bezierCurveTo(...P(0.50, 0.86), ...P(0.52, 0.74), ...P(0.44, 0.72));
+        ctx.bezierCurveTo(...P(0.34, 0.84), ...P(0.18, 0.86), ...P(0.08, 0.68));
+        ctx.bezierCurveTo(...P(0.02, 0.56), ...P(0.02, 0.48), ...P(0.04, 0.42));
         ctx.closePath();
         break;
       }
       case 'stomach': {
-        // C-образный желудок
-        ctx.moveTo(...P(0.34, 0.10));
-        ctx.bezierCurveTo(...P(0.62, 0.00), ...P(0.92, 0.14), ...P(0.94, 0.42));
-        ctx.bezierCurveTo(...P(0.96, 0.68), ...P(0.74, 0.90), ...P(0.48, 0.96));
-        ctx.bezierCurveTo(...P(0.34, 0.98), ...P(0.24, 0.86), ...P(0.24, 0.70));
-        ctx.bezierCurveTo(...P(0.24, 0.56), ...P(0.32, 0.48), ...P(0.44, 0.52));
-        ctx.bezierCurveTo(...P(0.56, 0.56), ...P(0.64, 0.44), ...P(0.62, 0.32));
-        ctx.bezierCurveTo(...P(0.60, 0.20), ...P(0.48, 0.14), ...P(0.34, 0.10));
+        ctx.moveTo(...P(0.22, 0.06));
+        ctx.bezierCurveTo(...P(0.36, 0.00), ...P(0.56, 0.02), ...P(0.68, 0.12));
+        ctx.bezierCurveTo(...P(0.90, 0.30), ...P(0.96, 0.60), ...P(0.82, 0.80));
+        ctx.bezierCurveTo(...P(0.70, 0.96), ...P(0.48, 0.98), ...P(0.36, 0.86));
+        ctx.bezierCurveTo(...P(0.28, 0.78), ...P(0.30, 0.66), ...P(0.36, 0.58));
+        ctx.bezierCurveTo(...P(0.42, 0.50), ...P(0.38, 0.40), ...P(0.30, 0.32));
+        ctx.bezierCurveTo(...P(0.24, 0.24), ...P(0.18, 0.16), ...P(0.22, 0.06));
         ctx.closePath();
         break;
       }
@@ -464,11 +457,10 @@ const Scheme = {
         break;
       }
       case 'adrenals': {
-        // капля
-        ctx.moveTo(...P(0.50, 0.00));
-        ctx.bezierCurveTo(...P(0.78, 0.28), ...P(0.94, 0.58), ...P(0.86, 0.82));
-        ctx.bezierCurveTo(...P(0.78, 1.02), ...P(0.22, 1.02), ...P(0.14, 0.82));
-        ctx.bezierCurveTo(...P(0.06, 0.58), ...P(0.22, 0.28), ...P(0.50, 0.00));
+        ctx.moveTo(...P(0.08, 0.85));
+        ctx.bezierCurveTo(...P(0.02, 0.35), ...P(0.30, 0.05), ...P(0.55, 0.20));
+        ctx.bezierCurveTo(...P(0.82, 0.34), ...P(0.96, 0.42), ...P(0.92, 0.75));
+        ctx.bezierCurveTo(...P(0.86, 1.00), ...P(0.20, 1.00), ...P(0.08, 0.85));
         ctx.closePath();
         break;
       }
@@ -617,17 +609,15 @@ const Scheme = {
         break;
       }
       case 'liver': {
-        // дольки/прожилки в обеих долях
-        curve([0.12,0.45],[0.30,0.50],[0.46,0.50]);
-        curve([0.30,0.30],[0.34,0.50],[0.28,0.72]);
-        curve([0.70,0.40],[0.80,0.44],[0.90,0.44]);
-        curve([0.76,0.28],[0.80,0.48],[0.76,0.70]);
+        curve([0.08,0.45],[0.34,0.42],[0.56,0.46]);
+        curve([0.56,0.46],[0.74,0.48],[0.92,0.40]);
+        curve([0.30,0.26],[0.40,0.44],[0.32,0.66]);
+        curve([0.68,0.26],[0.78,0.46],[0.72,0.68]);
         break;
       }
       case 'stomach': {
-        // складки по C-образной
-        curve([0.40,0.20],[0.70,0.40],[0.56,0.80]);
-        curve([0.48,0.30],[0.64,0.44],[0.56,0.66]);
+        curve([0.36,0.20],[0.62,0.36],[0.66,0.60]);
+        curve([0.44,0.30],[0.54,0.46],[0.52,0.68]);
         break;
       }
       case 'gallbladder': {
@@ -746,16 +736,20 @@ const Scheme = {
     if (sw >= 18 && shh >= 10) {
       const healthy = health >= 70;
       const strong = selected || !healthy;
-      const alpha = strong ? 0.95 : 0.42;
-      const fs = strong ? Math.max(9, Math.min(12, shh * 0.7)) : Math.max(7, Math.min(9, shh * 0.55));
+      const alpha = strong ? 1.0 : 0.8;
+      const fs = strong ? Math.max(9, Math.min(12, shh * 0.7)) : Math.max(8, Math.min(10, shh * 0.6));
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0,0,0,0.8)';
-      ctx.shadowBlur = this.S(3);
-      ctx.font = `600 ${fs}px system-ui, sans-serif`;
+      ctx.font = `700 ${fs}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(2, fs * 0.28);
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.strokeText(Math.round(health), px + sw / 2, py + shh / 2 + 0.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = this.S(4);
       ctx.fillText(Math.round(health), px + sw / 2, py + shh / 2 + 0.5);
       ctx.restore();
     }
