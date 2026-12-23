@@ -7,6 +7,8 @@ const Scheme = {
   cssW: 0, cssH: 0, dpr: 1,
   state: null,
   selected: null,
+  images: {},
+  imagesLoaded: 0,
 
   shapes: [
     { id: 'brain',       x: 166.5, y: 52.5,  w: 67,  h: 50 },
@@ -86,9 +88,24 @@ const Scheme = {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.state = state;
+    this.preloadImages();
     this.resize();
     window.addEventListener('resize', () => { this.resize(); this.draw(); });
     this.draw();
+  },
+
+  preloadImages() {
+    const ids = ['brain','heart','lungs','liver','stomach','intestines','kidneys','gallbladder','pancreas','adrenals','thyroid'];
+    for (const id of ids) {
+      const img = new Image();
+      img.onload = () => { this.imagesLoaded++; this.draw(); };
+      img.src = 'img/organs/' + id + '.png';
+      this.images[id] = img;
+    }
+    const body = new Image();
+    body.onload = () => { this.imagesLoaded++; this.buildStatic(); this.draw(); };
+    body.src = 'img/body.png';
+    this.images.body = body;
   },
 
   resize() {
@@ -176,7 +193,7 @@ const Scheme = {
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
     // тело из рисунка (если загружен), иначе — процедурный силуэт
-    const bodyImg = this.images.body;
+    const bodyImg = this.images && this.images.body;
     if (bodyImg && bodyImg.complete && bodyImg.naturalWidth > 0) {
       const p0 = this.L(0, 0);
       const w = this.S(this.logicalW);
