@@ -231,6 +231,7 @@ window.addEventListener('DOMContentLoaded', () => {
     panelOverlay.style.display = 'none';
     resumeAfterOverlay();
     if (state.dead && deathScreen) deathScreen.style.display = 'flex';
+    else if (typeof started !== 'undefined' && !started && menu) menu.style.display = 'flex';
   });
 
 

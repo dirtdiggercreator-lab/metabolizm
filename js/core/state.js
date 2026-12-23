@@ -11,7 +11,7 @@ const State = {
     const organs = {};
     for (const id in ORGANS) {
       const o = ORGANS[id];
-      if (id !== 'blood') {
+      if (id !== 'vessels') {
         pools[id] = {};
         for (const sid in SUBSTANCES) pools[id][sid] = Math.round(SUBSTANCES[sid].startValue * 0.7);
       }

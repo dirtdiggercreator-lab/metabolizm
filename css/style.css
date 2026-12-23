@@ -32,10 +32,10 @@ html, body {
 #left-column {
   position: absolute; top: 8px; left: 8px;
   display: flex; flex-direction: column; gap: 6px;
-  pointer-events: none; max-width: 108px;
+  pointer-events: none; max-width: 128px; overflow: hidden;
 }
 #life-info { display: flex; flex-direction: column; gap: 1px; }
-.life-row { font-size: 11px; line-height: 1.35; color: #9fc2de; white-space: nowrap; }
+.life-row { font-size: 10px; line-height: 1.4; color: #9fc2de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #signals { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .signal-badge {
   display: inline-block; padding: 2px 7px; border-radius: 9px;
