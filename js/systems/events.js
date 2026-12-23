@@ -34,7 +34,13 @@ const Events = {
 
   pick(state) {
     const stage = state.stage;
-    const pool = EVENTS.filter(e => e.stages.includes(stage));
+    const age = State.ageYears(state);
+    const pool = EVENTS.filter(e => {
+      if (!e.stages.includes(stage)) return false;
+      if (e.ageMin !== undefined && age < e.ageMin) return false;
+      if (e.ageMax !== undefined && age > e.ageMax) return false;
+      return true;
+    });
     if (!pool.length) return null;
     const scored = [];
     let total = 0;
