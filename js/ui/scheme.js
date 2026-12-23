@@ -711,6 +711,14 @@ const Scheme = {
     ctx.restore();
   },
 
+  hexToRgba(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  },
+
   drawOrgan(ctx, sh, health, selected) {
     const [px, py] = this.L(sh.x, sh.y);
     const sw = this.S(sh.w), shh = this.S(sh.h);
