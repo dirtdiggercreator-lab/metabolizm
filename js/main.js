@@ -87,9 +87,15 @@ window.addEventListener('DOMContentLoaded', () => {
   function renderOverlay(s) {
     const ind = s.indicators;
     const stageLabel = (STAGES[s.stage] && STAGES[s.stage].label) || s.stage;
+    const modeMap = { sleep: 'сон', rest: 'покой', active: 'активность', stress: 'стресс' };
+    const modeLabel = modeMap[s.brainMode] || s.brainMode;
     lifeEl.innerHTML =
       `<div class="life-row">возраст: ${State.ageYears(s).toFixed(1)} г</div>` +
-      `<div class="life-row">этап: ${stageLabel}</div>`;
+      `<div class="life-row">этап: ${stageLabel}</div>` +
+      `<div class="life-row">режим: ${modeLabel}</div>` +
+      `<div class="life-row">желуд: ${Math.round(s.stomach||0)} · сыт: ${Math.round(s.fullness||0)}</div>` +
+      `<div class="life-row">жажда: ${Math.round(s.thirst||0)} · сон: ${Math.round(s.sleepiness||0)}</div>` +
+      `<div class="life-row">устал: ${Math.round(s.muscleFatigue||0)} · тонус: ${Math.round(s.tone||0)}</div>`;
 
     const pulseScore = scoreOfDeviation(ind.pulse, 70, 60);
     const pressureScore = scoreOfDeviation(ind.pressure, 115, 55);
@@ -148,12 +154,44 @@ window.addEventListener('DOMContentLoaded', () => {
   const panelContent = document.getElementById('panel-content');
   const panelClose = document.getElementById('panel-close');
 
+
+  function renderSettings() {
+    const st = Settings.load();
+    const diffs = [['easy', 'Лёгкий'], ['normal', 'Норма'], ['hard', 'Сложный']];
+    let html = '<div class="panel-section-title">Сложность</div>';
+    html += '<div class="wish-grid">' + diffs.map(([id, l]) =>
+      `<button class="wish-btn ${st.difficulty === id ? 'active' : ''}" data-diff="${id}"><span class="wish-label">${l}</span><span class="wish-status">${id === 'easy' ? '×0.7 урон' : id === 'hard' ? '×1.4 урон' : '×1.0'}</span></button>`
+    ).join('') + '</div>';
+    html += '<div class="panel-section-title">Сохранение</div>';
+    html += '<button class="menu-btn" id="reset-save">Сбросить сохранение</button>';
+    return html;
+  }
+
+  function bindSettings() {
+    panelContent.querySelectorAll('.wish-btn[data-diff]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Settings.set('difficulty', btn.dataset.diff);
+        state.settings = Settings.load();
+        panelContent.innerHTML = renderSettings();
+        bindSettings();
+      });
+    });
+    const reset = document.getElementById('reset-save');
+    if (reset) reset.addEventListener('click', () => {
+      Save.clear();
+      Settings.save(Object.assign({}, Settings.defaults));
+      panelContent.innerHTML = renderSettings();
+      bindSettings();
+      refreshMenu();
+    });
+  }
+
   function openPanel(kind) {
     if (!panelOverlay) return;
     let title = '', html = '';
     if (kind === 'analyses') {
       title = 'Анализы';
-      html = '<div class="panel-section-title">Кровь</div>' + Analyses.renderTab(state, 'blood');
+      html = Analyses.renderPanel(state, openPanel._anTab || 'blood');
     } else if (kind === 'encyclopedia') {
       title = 'Энциклопедия';
       html = Encyclopedia.render(state);
@@ -163,6 +201,9 @@ window.addEventListener('DOMContentLoaded', () => {
     } else if (kind === 'records') {
       title = 'Рекорды';
       html = Records.render(started && !state.dead ? state : null);
+    } else if (kind === 'settings') {
+      title = 'Настройки';
+      html = renderSettings();
     }
     panelTitle.textContent = title;
     panelContent.innerHTML = html;
@@ -367,6 +408,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const menuNew = document.getElementById('menu-new');
   const menuContinue = document.getElementById('menu-continue');
   const menuRecords = document.getElementById('menu-records');
+  const menuSettings = document.getElementById('menu-settings');
   const menuInfo = document.getElementById('menu-info');
 
   function refreshMenu() {
@@ -401,6 +443,11 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!state.indicators) state.indicators = { pulse: 70, pressure: 120, temperature: 36.6, spo2: 98, respiration: 15 };
     if (menu) menu.style.display = 'none';
     startGame();
+  });
+
+  if (menuSettings) menuSettings.addEventListener('click', () => {
+    if (menu) menu.style.display = 'none';
+    openPanel('settings');
   });
 
   if (menuRecords) menuRecords.addEventListener('click', () => {

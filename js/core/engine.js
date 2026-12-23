@@ -11,6 +11,8 @@ const Engine = {
     if (typeof Organs !== 'undefined') {
       Organs.updateWear(state, dt);
       Organs.computeWearTotal(state);
+      if (Organs.updateFat) Organs.updateFat(state);
+      if (Organs.updateTone) Organs.updateTone(state);
       Organs.applyDamage(state, dt);
       Organs.checkDeath(state, dt);
       Organs.applyRepair(state, dt);

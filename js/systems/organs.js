@@ -1,5 +1,20 @@
 // organs.js — логика органов: износ, урон, смерть, восстановление.
 const Organs = {
+
+  updateFat(state) {
+    const fat = (state.pools && state.pools.fat && state.pools.fat.fat) || 0;
+    state.fatOverload = Math.max(0, Math.min(100, fat - 25));
+    state.fatInflammation = Math.max(0, Math.min(100, (fat - 50) * 1.2));
+  },
+
+  updateTone(state) {
+    const muscles = state.organs.muscles ? state.organs.muscles.health : 100;
+    const sleepPenalty = state.sleepiness || 0;
+    const fatiguePenalty = state.muscleFatigue || 0;
+    state.tone = Math.round(Math.max(0, Math.min(100,
+      muscles * 0.4 + (100 - sleepPenalty) * 0.3 + (100 - fatiguePenalty) * 0.3)));
+  },
+
   updateWear(state, dt) {
     for (const id in state.organs) {
       const o = ORGANS[id];
@@ -58,8 +73,10 @@ const Organs = {
       if (eff < 0.8) systemicDamage += (0.8 - eff) * 0.5;
     }
 
+    if (typeof Settings !== 'undefined') systemicDamage *= Settings.damageMult(state);
+
     for (const id in state.organs) {
-      if (id === 'blood') continue;
+      if (id === 'vessels') continue;
       const o = ORGANS[id];
       const st = state.organs[id];
       if (!o || !st) continue;
@@ -133,7 +150,7 @@ const Organs = {
   // 3) восстановление — только если орган жив (health > 0)
   applyRepair(state, dt) {
     for (const id in state.organs) {
-      if (id === 'blood') continue;
+      if (id === 'vessels') continue;
       const o = ORGANS[id];
       const st = state.organs[id];
       if (!o || !st) continue;

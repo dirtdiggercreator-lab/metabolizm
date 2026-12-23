@@ -488,3 +488,20 @@ html, body {
 }
 .enc-row { font-size: 12px; color: #b8d4ec; line-height: 1.5; margin-bottom: 2px; }
 .enc-row b { color: #8fb4d4; font-weight: 600; }
+
+.an-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.an-tab {
+  flex: 1; height: 34px; border-radius: 8px;
+  background: rgba(12,28,46,0.65); color: #9fc2de;
+  border: 1px solid rgba(90,180,255,0.3);
+  font-size: 12px; font-weight: 600;
+}
+.an-tab.active {
+  background: rgba(60,180,120,0.85); color: #04160e;
+  border-color: rgba(140,255,190,0.8);
+  box-shadow: 0 0 12px rgba(80,230,150,0.45);
+}
+.wish-btn.active {
+  background: rgba(60,180,120,0.85); color: #04160e;
+  border-color: rgba(140,255,190,0.8);
+}

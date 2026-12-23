@@ -1,13 +1,11 @@
-// analyses.js — данные для панели «Анализы» (кровь / моча / всё).
+// analyses.js — панель «Анализы» с фильтром Кровь / Моча / Всё.
 const Analyses = {
   blood() {
-    // что циркулирует в крови — берём из пула blood
     return ['oxygen', 'co2', 'glucose', 'amino', 'lipids', 'water', 'waste',
             'iron', 'calcium', 'sodium', 'potassium', 'trace',
-            'insulin', 'glucagon', 'hormones', 'glycogen'];
+            'insulin', 'glucagon', 'hormones'];
   },
   urine() {
-    // что выводится почками — упрощённо: вода, отходы, электролиты
     return ['water', 'waste', 'sodium', 'potassium', 'calcium', 'trace'];
   },
 
@@ -22,7 +20,7 @@ const Analyses = {
 
   renderTab(state, tab) {
     const ids = tab === 'urine' ? this.urine() : this.blood();
-    const pool = tab === 'urine' ? state.substances : state.substances;
+    const pool = state.substances;
     let html = '';
     for (const id of ids) {
       const sub = SUBSTANCES[id];
@@ -31,6 +29,21 @@ const Analyses = {
       const st = this.statusFor(id, v);
       html += `<div class="panel-item"><span class="pi-label">${sub.label}</span>` +
               `<span class="pi-value pi-${st}">${v}</span></div>`;
+    }
+    return html;
+  },
+
+  renderPanel(state, tab) {
+    const tabs = [['blood', 'Кровь'], ['urine', 'Моча'], ['all', 'Всё']];
+    let html = '<div class="an-tabs">' + tabs.map(([id, label]) =>
+      `<button class="an-tab ${tab === id ? 'active' : ''}" data-an-tab="${id}">${label}</button>`
+    ).join('') + '</div>';
+
+    if (tab === 'all') {
+      html += '<div class="panel-section-title">Кровь</div>' + this.renderTab(state, 'blood');
+      html += '<div class="panel-section-title">Моча</div>' + this.renderTab(state, 'urine');
+    } else {
+      html += this.renderTab(state, tab);
     }
     return html;
   }

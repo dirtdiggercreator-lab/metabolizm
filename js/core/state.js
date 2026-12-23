@@ -63,6 +63,7 @@ const State = {
       habits: {},
       habitBlocked: {},
       origin: null,
+      settings: (typeof Settings !== 'undefined' ? Settings.load() : { difficulty: 'normal' }),
       history: []
     };
   },

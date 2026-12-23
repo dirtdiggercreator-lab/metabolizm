@@ -14,5 +14,5 @@ const ORGANS = {
   thyroid:     { id: 'thyroid',     label: 'Щитовидка',     vital: false, weight: 2, cap: 100, baseWearRate: 0.01, baseRepairRate: 0.04, reserveMax: 0,   startHealth: 100 },
   adrenals:    { id: 'adrenals',    label: 'Надпочечники',  vital: false, weight: 2, cap: 100, baseWearRate: 0.01, baseRepairRate: 0.04, reserveMax: 0,   startHealth: 100 },
   muscles:     { id: 'muscles',     label: 'Мышцы',         vital: false, weight: 1, cap: 100, baseWearRate: 0.01, baseRepairRate: 0.05, reserveMax: 0,   startHealth: 100 },
-  blood:       { id: 'blood',       label: 'Кровь/сосуды',  vital: false, weight: 2, cap: 100, baseWearRate: 0.01, baseRepairRate: 0.04, reserveMax: 0,   startHealth: 100 }
+  vessels:     { id: 'vessels',     label: 'Сосуды/кровь',  vital: false, weight: 2, cap: 100, baseWearRate: 0.01, baseRepairRate: 0.04, reserveMax: 0,   startHealth: 100 }
 };
