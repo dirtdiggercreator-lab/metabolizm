@@ -36,18 +36,18 @@ const CHAINS = [
   // === CO2 (обратно) ===
   { id: 'co2_brain_blood', label: 'CO2: мозг → кровь', from: 'brain', to: 'blood', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.35, cap: 1.0, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
 
   { id: 'co2_muscles_blood', label: 'CO2: мышцы → кровь', from: 'muscles', to: 'blood', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 0.25, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.30, cap: 1.0, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 1.25, cap: 2.5, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
+    baseRate: 1.35, cap: 2.5, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
-    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.0, cap: 2.5, loss: 0,
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.35, cap: 2.5, loss: 0,
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], consumption: true, defaultPriority: 'normal' },
 
   // === ГЛЮКОЗА ===
@@ -125,13 +125,13 @@ CHAINS.push(
 CHAINS.push(
   { id: 'co2_heart_blood', label: 'CO2: сердце → кровь', from: 'heart', to: 'blood', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 0.30, cap: 1.0, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.30, cap: 1.0, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
   { id: 'co2_liver_blood', label: 'CO2: печень → кровь', from: 'liver', to: 'blood', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' },
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
   { id: 'co2_kidneys_blood', label: 'CO2: почки → кровь', from: 'kidneys', to: 'blood', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], defaultPriority: 'normal' }
+    baseRate: 0.20, cap: 0.8, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' }
 );
 
 CHAINS.push(
