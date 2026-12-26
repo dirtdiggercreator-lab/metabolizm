@@ -44,10 +44,10 @@ const CHAINS = [
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 1.35, cap: 2.5, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
+    baseRate: 1.25, cap: 2.5, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
-    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.5, cap: 2.5, loss: 0,
+    inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.0, cap: 2.5, loss: 0,
     conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], consumption: true, defaultPriority: 'normal' },
 
   // === ГЛЮКОЗА ===
