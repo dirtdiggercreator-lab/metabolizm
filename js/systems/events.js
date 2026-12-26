@@ -20,6 +20,11 @@ const Events = {
       if (this.current) return;
       if (document.getElementById('panel-overlay').style.display === 'flex') return;
       if (Logger && Logger.visible) return;
+      if (state.habitBlocked) {
+        for (const k in state.habitBlocked) {
+          if (state.habitBlocked[k] > 0) state.habitBlocked[k]--;
+        }
+      }
       this.trigger(state);
     }, 30000);
 
@@ -136,6 +141,7 @@ const Events = {
         if (state.organs[organ]) {
           let dmg = v;
           if (organ === 'liver' && mods.liverDamageMult) dmg *= mods.liverDamageMult;
+          if (v < 0 && typeof Settings !== 'undefined') dmg *= Settings.damageMult(state);
           state.organs[organ].health = Math.max(0, Math.min(100, state.organs[organ].health + dmg));
         }
         continue;

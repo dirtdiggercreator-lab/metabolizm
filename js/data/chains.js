@@ -44,11 +44,11 @@ const CHAINS = [
 
   { id: 'co2_blood_lungs', label: 'CO2: кровь → лёгкие', from: 'blood', to: 'lungs', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [{ substance: 'co2', amount: 1 }],
-    baseRate: 1.35, cap: 2.5, loss: 0, feedback: { node: 'blood', substance: 'co2', low: 34, high: 45, lowMultiplier: 0.7, highMultiplier: 1.5, span: 10 }, conditions: [], defaultPriority: 'normal' },
+    baseRate: 1.35, cap: 2.5, loss: 0, conditions: [], consumption: true, defaultPriority: 'normal' },
 
   { id: 'co2_out', label: 'CO2: лёгкие → мир', from: 'lungs', to: 'world', type: 'transport',
     inputs: [{ substance: 'co2', amount: 1 }], outputs: [], baseRate: 1.5, cap: 2.5, loss: 0,
-    conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], defaultPriority: 'normal' },
+    conditions: [{ type: 'access', organ: 'lungs', min: 'normal' }], consumption: true, defaultPriority: 'normal' },
 
   // === ГЛЮКОЗА ===
   { id: 'glucose_blood_brain', label: 'Глюкоза: кровь → мозг', from: 'blood', to: 'brain', type: 'transport',
@@ -72,13 +72,6 @@ const CHAINS = [
     baseRate: 0.35, cap: 1.0, loss: 0,
     conditions: [{ type: 'substrate', substance: 'glucose', min: 65, node: 'blood' }, { type: 'helper', substance: 'insulin', min: 40, node: 'blood' }, { type: 'storageFull', substance: 'glycogen', max: 85 }],
     defaultPriority: 'normal' },
-
-  { id: 'glycogen_break', label: 'Гликоген: разборка в печени', from: 'liver', to: 'liver', type: 'break',
-    inputs: [{ substance: 'glycogen', amount: 1 }], outputs: [{ substance: 'glucose', amount: 2 }],
-    baseRate: 0.45, cap: 1.2, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', max: 55, node: 'blood' }, { type: 'helper', substance: 'glycogen', min: 5 }],
-    defaultPriority: 'normal' },
-
   // === ВОДА ===
   { id: 'water_blood_kidneys', label: 'Вода: кровь → почки', from: 'blood', to: 'kidneys', type: 'transport',
     inputs: [{ substance: 'water', amount: 1 }], outputs: [{ substance: 'water', amount: 1 }],

@@ -420,6 +420,8 @@ window.addEventListener('DOMContentLoaded', () => {
   if (menuNew) menuNew.addEventListener('click', () => {
     Save.clear();
     if (menu) menu.style.display = 'none';
+    for (const k in state) delete state[k];
+    Object.assign(state, State.create());
     TraitSystem.roll(state);
     if (state.traitMods && state.traitMods.reserveMult) {
       for (const id in state.organs) {
