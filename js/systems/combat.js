@@ -14,11 +14,11 @@ const Combat = {
       if (po && po.style.display === 'flex') return;
       if (Logger && Logger.visible) return;
       if (State.ageYears(state) < 2) return;
-      if (Math.random() < 0.25) {
+      if (Math.random() < 0.5) {
         const pool = ['poisoning', 'virus', 'bacteria', 'trauma'];
         this.trigger(state, pool[Math.floor(Math.random() * pool.length)]);
       }
-    }, 60000);
+    }, 30000);
   },
 
   trigger(state, invasionId) {

@@ -62,14 +62,14 @@ const CHAINS = [
 
   { id: 'glucose_blood_liver', label: 'Глюкоза: кровь → печень', from: 'blood', to: 'liver', type: 'transport',
     inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
-    baseRate: 0.20, cap: 0.8, loss: 0,
+    baseRate: 0.5, cap: 1.2, loss: 0,
     conditions: [{ type: 'substrate', substance: 'glucose', min: 65, node: 'blood' }],
     defaultPriority: 'normal' },
 
   // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
   { id: 'glycogen_build', label: 'Гликоген: сборка в печени', from: 'liver', to: 'liver', type: 'build',
     inputs: [{ substance: 'glucose', amount: 2 }], outputs: [{ substance: 'glycogen', amount: 1 }],
-    baseRate: 0.35, cap: 1.0, loss: 0,
+    baseRate: 0.1, cap: 0.4, loss: 0,
     conditions: [{ type: 'substrate', substance: 'glucose', min: 65, node: 'blood' }, { type: 'helper', substance: 'insulin', min: 40, node: 'blood' }, { type: 'storageFull', substance: 'glycogen', max: 85 }],
     defaultPriority: 'normal' },
   // === ВОДА ===
