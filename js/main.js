@@ -186,6 +186,19 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+
+  if (panelOverlay) {
+    panelOverlay.addEventListener('click', (e) => {
+      const item = e.target.closest('.enc-item[data-highlight]');
+      if (!item) return;
+      const organs = (item.dataset.highlight || '').split(',').filter(x => x);
+      if (!organs.length) return;
+      panelOverlay.style.display = 'none';
+      if (typeof resumeAfterOverlay === 'function') resumeAfterOverlay();
+      if (typeof Scheme !== 'undefined' && Scheme.setHighlight) Scheme.setHighlight(organs, 5000);
+    });
+  }
+
   function openPanel(kind) {
     if (!panelOverlay) return;
     let title = '', html = '';

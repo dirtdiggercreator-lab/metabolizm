@@ -93,6 +93,18 @@ const Scheme = {
     this.draw();
   },
 
+  setHighlight(organs, durationMs) {
+    this.highlight = organs || [];
+    this.highlightUntil = performance.now() + (durationMs || 5000);
+    this.draw();
+  },
+
+  clearHighlight() {
+    this.highlight = null;
+    this.highlightUntil = 0;
+    this.draw();
+  },
+
   resize() {
     const dpr = window.devicePixelRatio || 1;
     const rect = this.canvas.getBoundingClientRect();
