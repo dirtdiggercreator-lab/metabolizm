@@ -505,3 +505,6 @@ html, body {
   background: rgba(60,180,120,0.85); color: #04160e;
   border-color: rgba(140,255,190,0.8);
 }
+
+.enc-item.clickable { cursor: pointer; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+.enc-item.clickable:active { border-color: rgba(255,224,138,0.8); box-shadow: 0 0 12px rgba(255,224,138,0.35); }

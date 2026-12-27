@@ -7,6 +7,8 @@ const Scheme = {
   cssW: 0, cssH: 0, dpr: 1,
   state: null,
   selected: null,
+  highlight: null,
+  highlightUntil: 0,
 
   shapes: [
     { id: 'brain',       x: 166.5, y: 52.5,  w: 67,  h: 50 },
@@ -330,6 +332,30 @@ const Scheme = {
       const st = s.organs[sh.id];
       if (!st) continue;
       this.drawOrgan(ctx, sh, st.health, this.selected === sh.id);
+    }
+
+    // подсветка выбранных органов (из энциклопедии)
+    if (this.highlight && this.highlight.length) {
+      const now = performance.now();
+      if (now < this.highlightUntil) {
+        const pulse = 0.7 + 0.3 * Math.sin(now / 180);
+        for (const sh of this.shapes) {
+          if (!this.highlight.includes(sh.id)) continue;
+          const [px, py] = this.L(sh.x, sh.y);
+          const sw = this.S(sh.w), shh = this.S(sh.h);
+          ctx.save();
+          ctx.beginPath();
+          this.roundRect(ctx, px - this.S(4), py - this.S(4), sw + this.S(8), shh + this.S(8), this.S(12));
+          ctx.strokeStyle = '#ffe08a';
+          ctx.lineWidth = this.S(3);
+          ctx.shadowColor = '#ffe08a';
+          ctx.shadowBlur = this.S(22) * pulse;
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else {
+        this.highlight = null;
+      }
     }
   },
 

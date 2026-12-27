@@ -44,6 +44,7 @@ const Events = {
       if (!e.stages.includes(stage)) return false;
       if (e.ageMin !== undefined && age < e.ageMin) return false;
       if (e.ageMax !== undefined && age > e.ageMax) return false;
+      if (state.lastEventId === e.id) return false;
       return true;
     });
     if (!pool.length) return null;
@@ -75,6 +76,7 @@ const Events = {
     const ev = this.pick(state);
     if (!ev) return;
     this.current = ev;
+    state.lastEventId = ev.id;
     this.showCard(state, ev);
   },
 
