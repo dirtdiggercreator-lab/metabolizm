@@ -289,6 +289,10 @@ window.addEventListener('DOMContentLoaded', () => {
     if (pauseBtn) { pauseBtn.classList.add('active'); pauseBtn.textContent = '▶'; }
     Records.add(Records.fromState(s));
     Save.clear();
+    ['event-overlay', 'invasion-overlay', 'log-overlay', 'panel-overlay'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
     if (deathDetails) {
       const causeMap = {
         brain: 'Отказ мозга', heart: 'Остановка сердца',

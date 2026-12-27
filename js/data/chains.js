@@ -63,7 +63,7 @@ const CHAINS = [
   { id: 'glucose_blood_liver', label: 'Глюкоза: кровь → печень', from: 'blood', to: 'liver', type: 'transport',
     inputs: [{ substance: 'glucose', amount: 1 }], outputs: [{ substance: 'glucose', amount: 1 }],
     baseRate: 0.5, cap: 1.2, loss: 0,
-    conditions: [{ type: 'substrate', substance: 'glucose', min: 65, node: 'blood' }],
+    conditions: [{ type: 'substrate', substance: 'glucose', min: 45, node: 'blood' }],
     defaultPriority: 'normal' },
 
   // === ГЛИКОГЕН (печень: глюкоза <-> гликоген) ===
