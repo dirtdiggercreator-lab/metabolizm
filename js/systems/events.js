@@ -20,6 +20,7 @@ const Events = {
       if (this.current) return;
       if (document.getElementById('panel-overlay').style.display === 'flex') return;
       if (Logger && Logger.visible) return;
+      if (state.activeInvasion) return;
       if (state.habitBlocked) {
         for (const k in state.habitBlocked) {
           if (state.habitBlocked[k] > 0) state.habitBlocked[k]--;
@@ -110,8 +111,9 @@ const Events = {
       btn.className = 'menu-btn';
       btn.textContent = c.label;
       btn.addEventListener('click', () => {
-        this.applyChoice(state, ev, c, blockedTags.length > 0);
+        const pendingInv = this.applyChoice(state, ev, c, blockedTags.length > 0);
         this.hide();
+        if (pendingInv && typeof Combat !== 'undefined') Combat.trigger(state, pendingInv);
       });
       buttons.appendChild(btn);
     }
@@ -130,8 +132,11 @@ const Events = {
     const eff = choice.effects || {};
     const blood = state.pools.blood;
 
+    let pendingInvasion = null;
     for (const k in eff) {
       const v = eff[k];
+      if (k === 'invasion') { pendingInvasion = v; continue; }
+      if (k === 'invChance') continue;
       if (k === 'stress') { if (v) state.brainMode = 'stress'; continue; }
       if (k === 'brainMode') { state.brainMode = v; continue; }
       if (k === 'glucose' && choice.tag === 'sweets') {

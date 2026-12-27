@@ -7,7 +7,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Метаболизм</title>
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
 </head>
 <body>
 <script id="err-banner-script">
@@ -110,6 +110,21 @@ window.addEventListener('error', function(e){
     </div>
   </div>
 
+  <div id="invasion-overlay">
+    <div class="inv-card">
+      <div id="inv-title">Вторжение</div>
+      <div id="inv-organ">Орган</div>
+      <div id="inv-foci"></div>
+      <div id="inv-timer">20 с</div>
+      <div id="inv-power">Сила иммунитета: 0</div>
+      <div id="inv-invest">
+        <button data-sub="glucose">+10 глюкозы (сила +10)</button>
+        <button data-sub="amino">+10 амин (сила +18)</button>
+      </div>
+      <button id="inv-start" class="menu-btn primary">В бой!</button>
+    </div>
+  </div>
+
 <div id="log-overlay">
     <div id="log-header">
       <span>Логи</span>
@@ -121,49 +136,50 @@ window.addEventListener('error', function(e){
     <pre id="log-content"></pre>
   </div>
 
-  <script src="js/data/organs.js?v=31"></script>
-  <script src="js/data/substances.js?v=31"></script>
-  <script src="js/data/chains.js?v=31"></script>
-  <script src="js/data/events.js?v=31"></script>
-  <script src="js/data/traits.js?v=31"></script>
-  <script src="js/data/texts.js?v=31"></script>
-  <script src="js/data/balance.js?v=31"></script>
-  <script src="js/data/wishes.js?v=31"></script>
-  <script src="js/data/symptoms.js?v=31"></script>
-  <script src="js/data/stages.js?v=31"></script>
-  <script src="js/data/world.js?v=31"></script>
-  <script src="js/data/conditions.js?v=31"></script>
-  <script src="js/data/chronic.js?v=31"></script>
+  <script src="js/data/organs.js?v=32"></script>
+  <script src="js/data/substances.js?v=32"></script>
+  <script src="js/data/chains.js?v=32"></script>
+  <script src="js/data/events.js?v=32"></script>
+  <script src="js/data/traits.js?v=32"></script>
+  <script src="js/data/invasions.js?v=32"></script>
+  <script src="js/data/texts.js?v=32"></script>
+  <script src="js/data/balance.js?v=32"></script>
+  <script src="js/data/wishes.js?v=32"></script>
+  <script src="js/data/symptoms.js?v=32"></script>
+  <script src="js/data/stages.js?v=32"></script>
+  <script src="js/data/world.js?v=32"></script>
+  <script src="js/data/conditions.js?v=32"></script>
+  <script src="js/data/chronic.js?v=32"></script>
 
-  <script src="js/core/state.js?v=31"></script>
-  <script src="js/core/engine.js?v=31"></script>
-  <script src="js/core/ui.js?v=31"></script>
-  <script src="js/core/loop.js?v=31"></script>
-  <script src="js/core/events.js?v=31"></script>
-  <script src="js/core/rng.js?v=31"></script>
+  <script src="js/core/state.js?v=32"></script>
+  <script src="js/core/engine.js?v=32"></script>
+  <script src="js/core/ui.js?v=32"></script>
+  <script src="js/core/loop.js?v=32"></script>
+  <script src="js/core/events.js?v=32"></script>
+  <script src="js/core/rng.js?v=32"></script>
 
-  <script src="js/systems/organs.js?v=31"></script>
-  <script src="js/systems/metabolism.js?v=31"></script>
-  <script src="js/systems/signals.js?v=31"></script>
-  <script src="js/systems/combat.js?v=31"></script>
-  <script src="js/systems/analyses.js?v=31"></script>
-  <script src="js/systems/save.js?v=31"></script>
-  <script src="js/systems/settings.js?v=31"></script>
-  <script src="js/systems/encyclopedia.js?v=31"></script>
-  <script src="js/systems/share.js?v=31"></script>
-  <script src="js/systems/indicators.js?v=31"></script>
-  <script src="js/systems/stages.js?v=31"></script>
-  <script src="js/systems/wishes.js?v=31"></script>
-  <script src="js/systems/conditions.js?v=31"></script>
-  <script src="js/systems/status.js?v=31"></script>
-  <script src="js/systems/logger.js?v=31"></script>
-  <script src="js/systems/events.js?v=31"></script>
-  <script src="js/systems/records.js?v=31"></script>
+  <script src="js/systems/organs.js?v=32"></script>
+  <script src="js/systems/metabolism.js?v=32"></script>
+  <script src="js/systems/signals.js?v=32"></script>
+  <script src="js/systems/combat.js?v=32"></script>
+  <script src="js/systems/analyses.js?v=32"></script>
+  <script src="js/systems/save.js?v=32"></script>
+  <script src="js/systems/settings.js?v=32"></script>
+  <script src="js/systems/encyclopedia.js?v=32"></script>
+  <script src="js/systems/share.js?v=32"></script>
+  <script src="js/systems/indicators.js?v=32"></script>
+  <script src="js/systems/stages.js?v=32"></script>
+  <script src="js/systems/wishes.js?v=32"></script>
+  <script src="js/systems/conditions.js?v=32"></script>
+  <script src="js/systems/status.js?v=32"></script>
+  <script src="js/systems/logger.js?v=32"></script>
+  <script src="js/systems/events.js?v=32"></script>
+  <script src="js/systems/records.js?v=32"></script>
 
-  <script src="js/ui/scheme.js?v=31"></script>
-  <script src="js/ui/panels.js?v=31"></script>
-  <script src="js/ui/swipes.js?v=31"></script>
+  <script src="js/ui/scheme.js?v=32"></script>
+  <script src="js/ui/panels.js?v=32"></script>
+  <script src="js/ui/swipes.js?v=32"></script>
 
-  <script src="js/main.js?v=31"></script>
+  <script src="js/main.js?v=32"></script>
 </body>
 </html>

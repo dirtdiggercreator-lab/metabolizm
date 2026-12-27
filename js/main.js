@@ -378,6 +378,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     Loop.start(state, (s) => {
       n++;
+      if (typeof Combat !== 'undefined' && s.activeInvasion) Combat.tick(s);
       Indicators.compute(s);
       Signals.evaluate(s);
       Logger.checkEvents(s);
@@ -435,6 +436,7 @@ window.addEventListener('DOMContentLoaded', () => {
     showIntro(() => {
       startGame();
       Events.init(state);
+      if (typeof Combat !== 'undefined') Combat.init(state);
     });
   });
 
