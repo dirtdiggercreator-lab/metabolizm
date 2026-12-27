@@ -86,7 +86,8 @@ const Combat = {
     const a = state.activeInvasion;
     if (!a || a.phase !== 'battle') return;
     const now = performance.now();
-    const dt = Math.min(0.5, (now - this._last) / 1000);
+    const speed = (typeof Loop !== 'undefined' && Loop.speed) ? Loop.speed : 1;
+    const dt = Math.min(0.5, (now - this._last) / 1000) * speed;
     this._last = now;
     const inv = INVASIONS[a.invasionId];
     a.timeLeft -= dt;
